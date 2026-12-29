@@ -1,5 +1,6 @@
 import 'dart:io' show InternetAddress, InternetAddressType;
 
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/network/local_network_target.dart';
 
 class UrlUtils {
@@ -349,7 +350,8 @@ class UrlUtils {
   ///
   /// A plain `http://` LAN address is a supported setup, so it is not flagged,
   /// and neither is one on a tailnet ([isTailnetHost]), which travels
-  /// encrypted. A public hostname over `http://` is: an on-path attacker there
+  /// encrypted, or a name on a real domain that DNS leads home ([HomeNames]).
+  /// Any other public hostname over `http://` is: an on-path attacker there
   /// can read the API key or password and, before
   /// [SameOriginRedirectInterceptor], could also have redirected the request
   /// elsewhere.
@@ -359,7 +361,10 @@ class UrlUtils {
     if (!value.toLowerCase().startsWith('http://')) return null;
 
     final host = Uri.tryParse(value)?.host ?? '';
-    if (host.isEmpty || _isPrivateHost(host) || isTailnetHost(host)) {
+    if (host.isEmpty ||
+        _isPrivateHost(host) ||
+        isTailnetHost(host) ||
+        HomeNames.allowsHttp(host)) {
       return null;
     }
 

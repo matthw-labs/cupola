@@ -15,6 +15,7 @@ import 'package:cupola/features/settings/data/whats_new_provider.dart';
 import 'package:cupola/demo/world/config_profile.dart';
 import 'package:cupola/demo/world/profile_network.dart';
 
+import '../home_names.dart';
 import '../settings_scope.dart';
 
 /// A profile made live: its fake network installed, and the overrides that
@@ -41,6 +42,8 @@ class ProfileHarness {
     // What `CupolaApp` hands the artwork widgets, from the same settings.
     ConnectionAccessRegistry.update(profile.settings.accessHeadersByAddress);
     addTearDown(ConnectionAccessRegistry.reset);
+    // No name on a real domain leads home unless a test says so.
+    answerNames();
     return ProfileHarness._(profile, network, [
       ...await settingsScopeOverrides(
         customize: (_) => profile.settings,

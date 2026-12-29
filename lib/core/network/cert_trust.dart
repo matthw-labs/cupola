@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'package:cupola/core/network/home_names.dart';
 
 /// Details of a TLS certificate presented by a server, surfaced to the user
 /// when it is not trusted by the platform (e.g. self-signed home installs).
@@ -65,7 +68,16 @@ HttpClient buildPinnedHttpClient({
   Duration connectionTimeout = const Duration(seconds: 10),
 }) {
   final pin = pinnedFingerprint?.trim().toLowerCase();
-  final client = HttpClient()..connectionTimeout = connectionTimeout;
+  final client = HttpClient()
+    ..connectionTimeout = connectionTimeout
+    ..connectionFactory = (uri, proxyHost, proxyPort) => openGuardedConnection(
+      uri,
+      proxyHost,
+      proxyPort,
+      pinnedFingerprint: pin ?? '',
+      pinnedHost: pinnedHost,
+      pinnedPort: pinnedPort,
+    );
   if (pin != null && pin.isNotEmpty) {
     client.badCertificateCallback = (cert, host, port) =>
         pinnedCertificateIsTrusted(
@@ -78,6 +90,67 @@ HttpClient buildPinnedHttpClient({
         );
   }
   return client;
+}
+
+/// Opens every connection of every client: what `dart:io` would open (a direct
+/// TLS connection for `https`, a plain socket otherwise, the proxy's address
+/// when the client's own proxy rules name one), with the two rules of ours.
+///
+///  * `https`: the platform's verification, or the certificate pinned for this
+///    origin ([pinnedSocketCallback]).
+///  * `http`: only to the home network, for a name that was taken because it
+///    leads there ([openHttpConnection]).
+Future<ConnectionTask<Socket>> openGuardedConnection(
+  Uri uri,
+  String? proxyHost,
+  int? proxyPort, {
+  String pinnedFingerprint = '',
+  String? pinnedHost,
+  int? pinnedPort,
+}) async {
+  if (uri.scheme != 'https') {
+    return openHttpConnection(uri, proxyHost, proxyPort);
+  }
+  if (proxyHost != null) {
+    return Socket.startConnect(proxyHost, proxyPort ?? uri.port);
+  }
+  return SecureSocket.startConnect(
+    uri.host,
+    uri.port,
+    onBadCertificate: pinnedSocketCallback(
+      pinnedFingerprint: pinnedFingerprint,
+      host: uri.host,
+      port: uri.port,
+      pinnedHost: pinnedHost,
+      pinnedPort: pinnedPort,
+    ),
+  );
+}
+
+/// The certificate decision for one TLS connection the factory opens to
+/// [host]:[port], or null (platform trust alone) when there is no pin.
+///
+/// The connection's own host and port go to [pinnedCertificateIsTrusted], so
+/// a pin stays bound to the origin it was granted for (ADR-6): the same
+/// certificate presented by any other host this client reaches is refused.
+@visibleForTesting
+bool Function(X509Certificate certificate)? pinnedSocketCallback({
+  required String pinnedFingerprint,
+  required String host,
+  required int port,
+  String? pinnedHost,
+  int? pinnedPort,
+}) {
+  final pin = pinnedFingerprint.trim().toLowerCase();
+  if (pin.isEmpty) return null;
+  return (certificate) => pinnedCertificateIsTrusted(
+    certificate,
+    host: host,
+    port: port,
+    pinnedFingerprint: pin,
+    pinnedHost: pinnedHost,
+    pinnedPort: pinnedPort,
+  );
 }
 
 /// The decision [buildPinnedHttpClient] installs: may this certificate, from

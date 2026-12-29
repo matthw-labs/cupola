@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/service_routes.dart';
@@ -22,6 +23,7 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/presentation/service_settings_screen.dart';
 
+import '../../../test_helpers/home_names.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 
 const _home = 'Address at home';
@@ -337,6 +339,95 @@ void main() {
       expect(find.text(_refusedAway), findsOneWidget);
       await _tap(tester, find.text('Save'), harness);
       expect(_saved(container)!.away, isNull);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('is taken for a name that leads home, and saved as typed', (
+      tester,
+    ) async {
+      final (harness, container) = await _pumpForm(
+        tester,
+        network: (h) {
+          answerNames({
+            'radarr.example.com': ['192.168.1.20'],
+          });
+          h.network.serveAlsoAt(
+            WorldIds.radarr,
+            'http://radarr.example.com:7878',
+          );
+        },
+      );
+
+      await _type(tester, _home, 'http://radarr.example.com:7878');
+      // Refused until DNS has answered, once the typing pauses.
+      expect(find.text(_refusedHome), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(find.text(_refusedHome), findsNothing);
+      expect(find.text('Use https'), findsNothing);
+
+      await _tap(tester, find.text('Test connection'), harness);
+      expect(find.text('Answering'), findsOneWidget);
+      await _tap(tester, find.text('Save'), harness);
+      expect(_saved(container)!.url, 'http://radarr.example.com:7878');
+      // Held from the save on, or away from home the key would leave with it.
+      expect(
+        HomeNames.isGuarded(Uri.parse('http://radarr.example.com:7878')),
+        isTrue,
+      );
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('Save pressed at once waits for the answer', (tester) async {
+      final (harness, container) = await _pumpForm(
+        tester,
+        network: (_) => answerNames({
+          'radarr.example.com': ['192.168.1.20'],
+        }),
+      );
+
+      await _type(tester, _away, 'http://radarr.example.com');
+      await tester.tap(find.text('Save'));
+      await harness.settle(tester);
+      expect(_saved(container)!.away?.url, 'http://radarr.example.com');
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a name that leads outside too is refused', (tester) async {
+      final (harness, container) = await _pumpForm(
+        tester,
+        network: (_) => answerNames({
+          'radarr.example.com': ['192.168.1.20', '203.0.113.7'],
+        }),
+      );
+
+      await _type(tester, _away, 'http://radarr.example.com');
+      await _tap(tester, find.text('Save'), harness);
+      expect(find.text(_refusedAway), findsWidgets);
+      expect(_saved(container)!.away, isNull);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('a name saved at home is not refused away, where it does not '
+        'lead home', (tester) async {
+      final (harness, container) = await _pumpForm(
+        tester,
+        profile: _withAway('http://radarr.example.com'),
+        network: (_) => HomeNames.hold(['radarr.example.com']),
+      );
+
+      expect(find.text(_refusedAway), findsNothing);
+      await _type(tester, _home, 'http://radarr.home.arpa:7878');
+      await _tap(tester, find.text('Save'), harness);
+      expect(_saved(container)!.away?.url, 'http://radarr.example.com');
+      expect(
+        HomeNames.isGuarded(Uri.parse('http://radarr.example.com')),
+        isTrue,
+      );
 
       await harness.unmount(tester);
     });

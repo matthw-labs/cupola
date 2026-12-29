@@ -78,6 +78,11 @@
 - **Plex libraries on different metadata agents** are all asked. With the series on Plex's
   own and the anime on another, a title's page read *Not on Plex* for what was in the
   second.
+- **A name of your own domain that leads home takes http://** (#22). With
+  `http://radarr.example.com` answered by your own DNS with an address in the house, the
+  address was refused as if it crossed the internet. Cupola asks where the name leads now,
+  and takes it when that is your network. Away from home, where the same name can lead
+  outside, it is not used, and your key is not sent.
 - **Play is back on Jellyfin titles** (#24). Cupola asked Jellyfin for a title by its TMDB,
   TVDB or IMDb number, which Jellyfin does not search by, so only the first few titles of a
   library got their *Play* from Radarr, Sonarr and Seerr pages. Every title your Jellyfin

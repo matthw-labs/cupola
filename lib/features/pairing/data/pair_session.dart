@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/features/discover/domain/seerr_invite.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:cupola/features/pairing/data/pair_fetch.dart';
@@ -533,9 +534,17 @@ class PairReceiveNotifier extends Notifier<PairReceiveState> {
     // either way.
     final container = ref.container;
     try {
+      // A name that leads home is held here too, as it is on the device it
+      // came from: the save holds what was looked up before it.
+      await Future.wait([
+        for (final connection in plan.toAdd)
+          for (final address in connection.addresses) HomeNames.look(address),
+      ]);
       await container
           .read(settingsProvider.notifier)
-          .updateSettings(plan.applyTo(current));
+          .updateSettings(
+            plan.applyTo(container.read(currentSettingsProvider)),
+          );
       await container.read(settingsServiceProvider).saveOnboardingComplete();
       container.read(onboardingCompletedProvider.notifier).state = true;
     } catch (_) {

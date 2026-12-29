@@ -8,6 +8,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/reel_motion.dart';
 import 'package:cupola/core/service_theme.dart';
@@ -450,6 +451,9 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
   String _homeProblemOf = '';
   String _awayProblemOf = '';
 
+  /// A press of Test is waiting for DNS.
+  bool _asking = false;
+
   /// The credential a press of Test found empty, said the same way under its
   /// own field until something is typed there.
   _Missing? _missing;
@@ -474,6 +478,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
     for (final text in _credentialsOf(widget)) {
       text.addListener(_clearMissing);
     }
+    HomeNames.changes.addListener(_redraw);
   }
 
   static List<TextEditingController> _credentialsOf(OnboardingWalk walk) => [
@@ -486,6 +491,9 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
     if (_missing?.text.text.trim().isEmpty ?? true) return;
     setState(() => _missing = null);
   }
+
+  /// DNS said where a name leads: what the step refuses may have changed.
+  void _redraw() => setState(() {});
 
   void _clearHomeProblem() {
     if (_homeProblem == null) return;
@@ -550,6 +558,7 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
 
   @override
   void dispose() {
+    HomeNames.changes.removeListener(_redraw);
     widget.urlController.removeListener(_clearHomeProblem);
     widget.away.controller.removeListener(_clearAwayProblem);
     for (final text in _credentialsOf(widget)) {
@@ -658,6 +667,21 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
   /// press with nothing to show for it on a short phone: the answer came while
   /// the keyboard was still leaving, and ended below the pinned actions.
   Future<void> _test() async {
+    if (_asking) return;
+    final addresses = [
+      widget.urlController.text,
+      if (widget.away.shown) widget.away.controller.text,
+    ];
+    if (addresses.any(HomeNames.needsLook)) {
+      // An address is refused on what DNS says, not for want of an answer.
+      _asking = true;
+      try {
+        await Future.wait(addresses.map(HomeNames.look));
+      } finally {
+        _asking = false;
+      }
+      if (!mounted) return;
+    }
     final home = _addressProblem(widget.urlController.text, away: false);
     final away = widget.away.shown
         ? _addressProblem(widget.away.controller.text, away: true)

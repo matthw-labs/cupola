@@ -10,6 +10,7 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/found_address.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/service_theme.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/text_scale.dart';
@@ -417,6 +418,10 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
 
     // The key never leaves the device in the clear off the local network:
     // nothing is sent, and the person is told why.
+    if (HomeNames.needsLook(url)) {
+      await HomeNames.look(url);
+      if (!current()) return;
+    }
     if (UrlUtils.cleartextWarning(url) != null) {
       setState(() {
         row.stage = _Stage.failed;
@@ -476,10 +481,11 @@ class _OnboardingFoundState extends ConsumerState<OnboardingFound> {
     );
     if (away.isEmpty ||
         UrlUtils.validateServiceHost(away) != null ||
-        isSameAddress(away, row.url) ||
-        UrlUtils.cleartextWarning(away) != null) {
+        isSameAddress(away, row.url)) {
       return;
     }
+    await HomeNames.look(away);
+    if (UrlUtils.cleartextWarning(away) != null) return;
     ServiceDiagnosis diagnosis;
     try {
       diagnosis = await widget.diagnose(

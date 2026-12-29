@@ -16,6 +16,7 @@ import 'package:cupola/features/settings/domain/settings_model.dart';
 
 import '../../../test_helpers/fake_secure_settings_store.dart';
 import '../../../test_helpers/onboarding_router.dart';
+import '../../../test_helpers/home_names.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 
 const _away = 'https://radarr.example.net';
@@ -201,6 +202,26 @@ void main() {
       _away,
     );
     expect(find.text('Use https'), findsNothing);
+
+    await harness.unmount(tester);
+  });
+
+  testWidgets('plain http to a name that leads home is taken: Test pressed at '
+      'once waits for DNS to say so', (tester) async {
+    final (harness, container) = await _firstRunAtRadarr(tester);
+    answerNames({
+      'radarr.example.net': ['192.168.1.20'],
+    });
+    harness.network.serveAlsoAt(WorldIds.radarr, 'http://radarr.example.net');
+    await _addAway(tester, harness, 'http://radarr.example.net');
+
+    await _tap(tester, harness, 'Test connection');
+    expect(find.text('Use https'), findsNothing);
+    await _tap(tester, harness, 'Continue');
+    final radarr = container
+        .read(currentSettingsProvider)
+        .primaryOf(ServiceKey.radarr);
+    expect(radarr?.away?.url, 'http://radarr.example.net');
 
     await harness.unmount(tester);
   });

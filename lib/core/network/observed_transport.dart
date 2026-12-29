@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:cupola/core/network/cert_trust.dart';
 import 'package:cupola/core/network/connection_failure.dart';
@@ -87,10 +86,9 @@ HttpClientAdapter observedHttpClientAdapterFor(
 
 /// An [HttpClient] whose sockets report how many bytes they delivered.
 ///
-/// The connection factory is the same one `dart:io` would use: a direct TLS
-/// connection for `https`, a plain socket otherwise, and the proxy's address
-/// when the client's own proxy rules name one. The one difference is the
-/// [StreamView] around the socket, which counts without consuming.
+/// The connections are [openGuardedConnection]'s, as every client's are. The
+/// one difference is the [StreamView] around the socket, which counts without
+/// consuming.
 HttpClient buildObservedHttpClient({
   String? pinnedFingerprint,
   String? pinnedHost,
@@ -112,24 +110,14 @@ HttpClient buildObservedHttpClient({
   final client = HttpClient()
     ..idleTimeout = const Duration(seconds: 3)
     ..connectionFactory = (uri, proxyHost, proxyPort) async {
-      final ConnectionTask<Socket> task;
-      if (proxyHost != null) {
-        task = await Socket.startConnect(proxyHost, proxyPort ?? uri.port);
-      } else if (uri.scheme == 'https') {
-        task = await SecureSocket.startConnect(
-          uri.host,
-          uri.port,
-          onBadCertificate: pinnedSocketCallback(
-            pinnedFingerprint: pin,
-            host: uri.host,
-            port: uri.port,
-            pinnedHost: pinnedHost,
-            pinnedPort: pinnedPort,
-          ),
-        );
-      } else {
-        task = await Socket.startConnect(uri.host, uri.port);
-      }
+      final task = await openGuardedConnection(
+        uri,
+        proxyHost,
+        proxyPort,
+        pinnedFingerprint: pin,
+        pinnedHost: pinnedHost,
+        pinnedPort: pinnedPort,
+      );
       return ConnectionTask.fromSocket(
         task.socket.then<Socket>(_ObservedSocket.new),
         task.cancel,
@@ -142,32 +130,6 @@ HttpClient buildObservedHttpClient({
     client.badCertificateCallback = acceptBadCertificateAt;
   }
   return client;
-}
-
-/// The certificate decision for one TLS connection the factory opens to
-/// [host]:[port], or null (platform trust alone) when there is no pin.
-///
-/// The connection's own host and port go to [pinnedCertificateIsTrusted], so
-/// a pin stays bound to the origin it was granted for (ADR-6): the same
-/// certificate presented by any other host this client reaches is refused.
-@visibleForTesting
-bool Function(X509Certificate certificate)? pinnedSocketCallback({
-  required String pinnedFingerprint,
-  required String host,
-  required int port,
-  String? pinnedHost,
-  int? pinnedPort,
-}) {
-  final pin = pinnedFingerprint.trim().toLowerCase();
-  if (pin.isEmpty) return null;
-  return (certificate) => pinnedCertificateIsTrusted(
-    certificate,
-    host: host,
-    port: port,
-    pinnedFingerprint: pin,
-    pinnedHost: pinnedHost,
-    pinnedPort: pinnedPort,
-  );
 }
 
 /// A socket that counts the bytes of the answer to the request in whose zone

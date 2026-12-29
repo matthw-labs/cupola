@@ -21,6 +21,7 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
+import '../../../test_helpers/home_names.dart';
 import '../../../test_helpers/profiles/profiles.dart';
 import '../../../test_helpers/reel_finders.dart';
 import '../../../test_helpers/settings_scope.dart';
@@ -1042,6 +1043,7 @@ void main() {
 
     testWidgets('is not asked at an address that would send the key in the '
         'clear off the local network', (tester) async {
+      answerNames();
       final diagnose = _Diagnose();
       final rig = await _pump(
         tester,
@@ -1072,6 +1074,9 @@ void main() {
   group('the key never leaves the device in the clear', () {
     testWidgets('an address off the local network over http is not tried, '
         'and says why', (tester) async {
+      answerNames({
+        'radarr.example.com': ['203.0.113.7'],
+      });
       final diagnose = _Diagnose();
       await _pump(
         tester,
@@ -1084,6 +1089,29 @@ void main() {
       expect(find.text('Radarr needs an https:// address'), findsOneWidget);
       expect(find.text('Change the address'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
+    });
+
+    testWidgets('a name that leads home is tried over http, and saved', (
+      tester,
+    ) async {
+      answerNames({
+        'radarr.example.com': ['192.168.1.10'],
+      });
+      final diagnose = _Diagnose();
+      final rig = await _pump(
+        tester,
+        known: [_radarr(url: 'http://radarr.example.com:7878')],
+        diagnose: diagnose,
+      );
+      await _settle(tester);
+
+      expect(diagnose.urls, ['http://radarr.example.com:7878']);
+      await tester.tap(find.byType(ReelCommandButton));
+      await _settle(tester);
+      expect(
+        rig.added.single.single.instance.url,
+        'http://radarr.example.com:7878',
+      );
     });
   });
 

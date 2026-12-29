@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/onboarding/data/onboarding_provider.dart';
 import 'package:cupola/features/pairing/data/pair_fetch.dart';
@@ -18,6 +19,7 @@ import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
 
+import '../../../test_helpers/home_names.dart';
 import '../../../test_helpers/pair_fixtures.dart';
 import '../../../test_helpers/settings_scope.dart';
 import '../../../test_helpers/real_network.dart';
@@ -186,6 +188,39 @@ void main() {
         expect(receiver.read(onboardingCompletedProvider), isTrue);
       },
     );
+
+    test('holds a name that leads home, as the device it came from', () async {
+      answerNames({
+        'radarr.example.com': ['192.168.1.20'],
+      });
+      const url = 'http://radarr.example.com:7878';
+      final sender = await _device(
+        settings: const SettingsModel(
+          instances: [
+            ServiceInstance(
+              id: 'radarr',
+              service: ServiceKey.radarr,
+              url: url,
+              credential: 'radarr-key',
+            ),
+          ],
+        ),
+      );
+      sender.listen(pairOfferProvider, (_, _) {});
+      await sender.read(pairOfferProvider.notifier).start(from: PairDevice.mac);
+      final link = (sender.read(pairOfferProvider) as PairOfferOpen).link;
+      final receiver = await _device();
+      receiver.listen(pairReceiveProvider, (_, _) {});
+      final notifier = receiver.read(pairReceiveProvider.notifier);
+      await notifier.receive(link);
+      expect(HomeNames.isGuarded(Uri.parse(url)), isFalse);
+      await notifier.add();
+      expect(
+        receiver.read(currentSettingsProvider).instanceById('radarr')!.url,
+        url,
+      );
+      expect(HomeNames.isGuarded(Uri.parse(url)), isTrue);
+    });
 
     test('a write the device refuses is said, and can be tried again', () async {
       // `adding` held the screen's button busy and "Start again" disabled, and

@@ -12,6 +12,7 @@ import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/network/local_network_target.dart';
 import 'package:cupola/core/platform/local_network_access.dart';
 import 'package:cupola/core/platform/secure_clipboard.dart';
@@ -200,6 +201,10 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
   bool _saving = false;
   bool _testing = false;
+
+  /// Asks DNS about an `http://` name being typed, which leads home or not.
+  late final HomeNamesTyped _homeNames;
+  bool _asking = false;
   bool _revealApiKey = false;
 
   /// Result of the last "Test connection", or null when it has not been run
@@ -312,6 +317,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     for (final controller in _controllers.values) {
       controller.addListener(_onFieldChanged);
     }
+    _homeNames = HomeNamesTyped([_urlController, _awayController]);
+    HomeNames.changes.addListener(_onHomeNames);
 
     if ((widget.foundFrom, widget.foundName) case (final from?, final name?)) {
       // After the first frame: an answer already held arrives at once, and
@@ -456,6 +463,17 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     // An address refused by the last save or test is asked again as it
     // changes, `Use https` included: its words leave once they are no longer
     // true, rather than at the next tap of Save.
+    _askRefusedAgain();
+  }
+
+  /// DNS said where a name leads: an address may be refused no more, or be
+  /// refused now. The values are the same, so a test's answer stands.
+  void _onHomeNames() {
+    setState(() {});
+    _askRefusedAgain();
+  }
+
+  void _askRefusedAgain() {
     for (final field in [_urlFieldKey, _awayFieldKey]) {
       if (field.currentState?.hasError ?? false) field.currentState!.validate();
     }
@@ -464,6 +482,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   @override
   void dispose() {
     _foundAsked?.close();
+    HomeNames.changes.removeListener(_onHomeNames);
+    _homeNames.dispose();
     for (final controller in _controllers.values) {
       controller.removeListener(_onFieldChanged);
     }
@@ -494,6 +514,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   /// service list go offline.
   Future<void> _testConnection() async {
     if (_testing || _saving) return;
+    if (!await _addressesJudged() || !mounted) return;
     if (!_formKey.currentState!.validate()) {
       _revealFirstProblem();
       return;
@@ -746,6 +767,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
 
   Future<void> _saveSettings() async {
     if (_saving) return;
+    if (!await _addressesJudged() || !mounted) return;
     if (!_formKey.currentState!.validate()) {
       _revealFirstProblem();
       return;
@@ -979,6 +1001,21 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
       focus.requestFocus();
       return;
     }
+  }
+
+  /// Waits for DNS to say where the `http://` names in the fields lead, so an
+  /// address is refused on the answer and not for want of one. False when a
+  /// press before this one is still waiting.
+  Future<bool> _addressesJudged() async {
+    if (_asking) return false;
+    if (!_homeNames.needsLook) return true;
+    _asking = true;
+    try {
+      await _homeNames.settle();
+    } finally {
+      _asking = false;
+    }
+    return true;
   }
 
   /// Whether either address is refused for `http://` as it stands.

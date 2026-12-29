@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupola/core/network/cert_trust.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 
 /// Represents the reachability state of a configured service.
@@ -89,6 +90,11 @@ Future<TlsFinding?> probeUntrustedCertificate(
   // Settled either way, so the one not waited for never surfaces an error.
   unawaited(certificate.then((_) {}, onError: (_) {}));
   if (await answersPlainHttp(endpoint.host, endpoint.port)) {
+    // `Use http` is the way on only where http is fine, which for a name on a
+    // real domain is DNS's to say (`plainHttpAddress`).
+    await HomeNames.look(
+      Uri(scheme: 'http', host: endpoint.host, port: endpoint.port).toString(),
+    );
     return const PlainHttpPort();
   }
   return certificate;

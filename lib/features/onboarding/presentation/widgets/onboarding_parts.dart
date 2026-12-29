@@ -8,6 +8,7 @@ import 'package:cupola/core/app_breakpoints.dart';
 import 'package:cupola/core/app_radius.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/text_scale.dart';
 import 'package:cupola/core/theme.dart';
 import 'package:cupola/core/utils/url_utils.dart';
@@ -1002,6 +1003,9 @@ class _OnboardingFieldState extends State<OnboardingField> {
   /// phone keyboard is unverifiable behind dots.
   bool _revealed = false;
 
+  /// Asks DNS where an `http://` name being typed leads.
+  HomeNamesTyped? _homeNames;
+
   bool get _watches => widget.isUrl || widget.warningFor != null;
 
   @override
@@ -1011,11 +1015,19 @@ class _OnboardingFieldState extends State<OnboardingField> {
       widget.controller.addListener(_validate);
       _validate();
     }
+    if (widget.isUrl) {
+      _homeNames = HomeNamesTyped([widget.controller]);
+      HomeNames.changes.addListener(_validate);
+    }
   }
 
   @override
   void dispose() {
     if (_watches) widget.controller.removeListener(_validate);
+    if (_homeNames case final names?) {
+      names.dispose();
+      HomeNames.changes.removeListener(_validate);
+    }
     super.dispose();
   }
 

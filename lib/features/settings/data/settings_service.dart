@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cupola/core/network/home_names.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/discover/domain/seerr_sign_in.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
@@ -148,6 +149,10 @@ class SettingsService {
   /// keyed by TLS origin, not by `ServiceKey`, so there is no per-service key
   /// to hang it on.
   static const _kTrustedCertificates = 'secure_trusted_certificates';
+
+  /// The names whose `http://` address was taken because DNS led it home
+  /// ([HomeNames.hold]). Names, not secrets, beside the addresses they are in.
+  static const _kHomeNames = 'home_names';
 
   /// The ordered list of configured connections: `[{id, service, label}, ...]`.
   ///
@@ -550,10 +555,13 @@ class SettingsService {
     await _prefs.remove(_kThemeMode);
     await _prefs.remove(_kOnboardingComplete);
     await _prefs.remove(_kForgottenSecrets);
+    await _prefs.remove(_kHomeNames);
+    HomeNames.hold(const []);
     await _prefs.remove('hidden_tabs');
   }
 
   Future<SettingsModel> loadSettings() async {
+    HomeNames.hold(_prefs.getStringList(_kHomeNames) ?? const []);
     _unreadKeys.clear();
     _secretReads = 0;
     _secretFailures = 0;
@@ -827,9 +835,35 @@ class SettingsService {
   }) async {
     final base = _swept ? previous : null;
     _swept = false;
+    await _holdHomeNames(settings, previous);
     await _write(settings, base);
     _swept = true;
   }
+
+  /// Holds the names of the `http://` addresses [settings] adds to [previous]
+  /// that lead home, and lets go of those no address uses any more. First of
+  /// everything, so no request goes out to an address saved but not held.
+  Future<void> _holdHomeNames(
+    SettingsModel settings,
+    SettingsModel? previous,
+  ) async {
+    final addresses = _addressesOf(settings);
+    final names = HomeNames.namesToHold(
+      addresses: addresses,
+      added: addresses.difference(_addressesOf(previous)),
+    );
+    HomeNames.hold(names);
+    if (names.isNotEmpty) {
+      await _prefs.setStringList(_kHomeNames, names.toList()..sort());
+    } else if (_prefs.containsKey(_kHomeNames)) {
+      await _prefs.remove(_kHomeNames);
+    }
+  }
+
+  static Set<String> _addressesOf(SettingsModel? settings) => {
+    for (final instance in settings?.instances ?? const <ServiceInstance>[])
+      ...instance.addresses,
+  };
 
   Future<void> _write(SettingsModel settings, SettingsModel? base) async {
     final normalizedRegion = SettingsModel.normalizeRegion(settings.region);
