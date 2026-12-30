@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/models/service_kpi.dart';
+import 'package:cupola/features/npm/data/npm_client.dart';
 import 'package:cupola/features/npm/data/npm_upstream_probe.dart';
 import 'package:cupola/features/npm/domain/models/npm_models.dart';
 import 'package:cupola/features/npm/presentation/npm_access.dart';
@@ -19,21 +20,27 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 
 import '../../../test_helpers/settings_scope.dart';
 
-NpmProxyHost _host(int id, String domain) => NpmProxyHost(
+NpmProxyHost _host(
+  int id,
+  String domain, {
+  bool enabled = true,
+  bool loaded = true,
+  String error = '',
+}) => NpmProxyHost(
   id: id,
   domainNames: [domain],
   forwardScheme: 'http',
   forwardHost: '10.0.0.$id',
   forwardPort: 8080,
-  enabled: true,
+  enabled: enabled,
   sslForced: false,
   certificateId: 0,
   accessListId: 0,
   cachingEnabled: false,
   blockExploits: false,
   allowWebsocketUpgrade: false,
-  configLoaded: true,
-  errorText: '',
+  configLoaded: loaded,
+  errorText: error,
   advancedConfig: '',
 );
 
@@ -52,6 +59,26 @@ NpmSimpleHost _other(int id) => NpmSimpleHost(
   enabled: true,
   configLoaded: true,
 );
+
+/// An NPM that takes every block and answers the re-read with [after].
+class _SavingNpm implements NpmClient {
+  _SavingNpm(this.after);
+
+  final NpmProxyHost? after;
+  final saved = <String>[];
+
+  @override
+  Future<NpmProxyHost?> updateProxyHostAdvancedConfig(
+    int id,
+    String block,
+  ) async {
+    saved.add(block);
+    return after;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// A view-only account: every control on either tab is attenuated, and the
 /// permission band is the sentence that says why.
@@ -73,6 +100,7 @@ Future<void> _pump(
   NpmAccount? account,
   int certificates = 9,
   NpmSection? failingSection,
+  NpmClient? client,
 }) async {
   // Tall, so a list of nine rows is laid out rather than being cut off. The
   // counts below are the whole point of two of these cases.
@@ -86,7 +114,8 @@ Future<void> _pump(
         ...await settingsScopeOverrides(
           configured: const [ServiceKey.nginxProxyManager],
         ),
-        // The client is never built: every provider that would reach it is
+        if (client != null) npmClientProvider.overrideWithValue(client),
+        // Without a [client] none is built: every provider that would reach it is
         // answered here. That is also the shape of the screen's own rule:
         // nothing asks NPM anything until the service is configured.
         npmProxyHostsProvider.overrideWith(
@@ -550,5 +579,74 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(TextField), findsNothing);
+  });
+
+  group('saving the advanced config', () {
+    Future<_SavingNpm> save(WidgetTester tester, NpmProxyHost? after) async {
+      final client = _SavingNpm(after);
+      await _pump(
+        tester,
+        screen: const NpmAdvancedConfigScreen(hostId: 1),
+        account: _admin,
+        client: client,
+      );
+      await tester.enterText(find.byType(TextField), 'nonsense on;');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Save changes…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(TextField),
+        ),
+        'jellyfin.lan',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Save and reload'));
+      await tester.pumpAndSettle();
+      expect(client.saved, ['nonsense on;']);
+      return client;
+    }
+
+    const reloaded = 'Saved\u00A0· nginx reloaded';
+
+    testWidgets('says nginx reloaded once NPM reports it did', (tester) async {
+      await save(tester, _host(1, 'jellyfin.lan'));
+      expect(find.text(reloaded), findsOneWidget);
+    });
+
+    testWidgets('never says it when nginx refused the block', (tester) async {
+      const error = 'nginx: [emerg] unknown directive "nonsense"';
+      await save(tester, _host(1, 'jellyfin.lan', loaded: false, error: error));
+      expect(find.text(reloaded), findsNothing);
+      expect(find.text('Saved, and nginx refused it'), findsOneWidget);
+      expect(find.text(error), findsOneWidget);
+    });
+
+    testWidgets('shows a refusal nginx gave no reason for', (tester) async {
+      await save(tester, _host(1, 'jellyfin.lan', loaded: false));
+      expect(find.text(reloaded), findsNothing);
+      expect(find.textContaining('nginx refused this block.'), findsOneWidget);
+    });
+
+    testWidgets('says it does not know when the host could not be read again', (
+      tester,
+    ) async {
+      await save(tester, null);
+      expect(find.text(reloaded), findsNothing);
+      expect(
+        find.text('Saved. Could not check whether nginx took it.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('claims no reload for a host that is off', (tester) async {
+      await save(tester, _host(1, 'jellyfin.lan', enabled: false));
+      expect(find.text(reloaded), findsNothing);
+      expect(
+        find.text('Saved. nginx reads it once the host is enabled.'),
+        findsOneWidget,
+      );
+    });
   });
 }
