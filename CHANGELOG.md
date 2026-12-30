@@ -1,5 +1,52 @@
 # Changelog
 
+## 1.5.1-beta
+
+Five corrections: an action reaches what the screen describes, and Cupola says how
+something ended only when it knows. This update installs over 1.5.0-beta and keeps your
+connections.
+
+### Fixed
+
+- **A Proxmox backup keeps its own name.** Proxmox gives the number of a deleted machine
+  to the next one, and Cupola called an old backup by the name of the machine that has its
+  number now. It goes by the first line of the backup's notes, or by its number when there
+  are none, and restoring it over a machine its notes do not name says so first.
+- **A movie with two downloads** acts on the right one. The panel on its page could
+  describe the stuck download and open the healthy one. It now opens the one it describes,
+  and the other keeps a row of its own.
+- **A command in a Proxmox machine that gets no answer** is no longer said not to have
+  run. Cupola says that it may have run, or that it started, and offers *Retry* only when
+  it certainly did not. The same goes for a virtual machine's QEMU monitor.
+- **Nginx Proxy Manager's advanced configuration** says what nginx did after reading the
+  host again. When nginx refused what you saved, the page said that it had reloaded all the
+  same.
+- **The calendar of someone from the household** shows their own requests even when Cupola
+  had not saved who they are in Seerr. It could show everybody's, or none. It asks Seerr
+  now, and says so when Seerr does not answer.
+
+### Known limits
+
+- **The corrections for Proxmox commands and Nginx Proxy Manager** have been tried in
+  our tests, not yet against a real server.
+- **Proxmox VE** has been tried on one real 9.3 node, not on a cluster of several, on Ceph
+  or on version 8. The SPICE viewer is left out, and what Proxmox keeps for root is shown
+  with the command to run.
+- **Before Proxmox VE 9.1**, *Take it out of the rules too*, asked when a guest leaves high
+  availability, is shown and has no effect.
+- **A container's log** shows its newest lines and does not follow on by itself.
+- **Komodo 1** has not been tried.
+- **Magnet links and files** open Cupola on Android, iPhone, iPad and Mac, not on Windows
+  or Linux.
+- **New TrueNAS virtual machines** are made in TrueNAS from 25.04.2 on. Cupola runs the
+  ones you have.
+- **Tracearr** needs version 2.7.0 or newer. History has no filter by library,
+  because Tracearr's history does not offer one, and Live has no filters yet.
+- **Authors find in your library only**: Readarr no longer offers a lookup to ask.
+- **A paused Unraid container offers no action**, because the Unraid API we
+  support has no way to resume one.
+- **The Android code scanner** has been tried on an emulator, not yet on a phone.
+
 ## 1.5.0-beta
 
 Proxmox VE, Deluge and four more container managers join, twenty-five services in all,

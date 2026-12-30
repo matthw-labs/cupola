@@ -1,0 +1,6 @@
+Five corrections:
+A Proxmox backup keeps its own name, and restoring it over another machine warns you first.
+A movie with two downloads opens the one its page describes.
+A Proxmox command with no answer reads as one that may have run.
+Nginx Proxy Manager: a configuration nginx refused is no longer said to be live.
+The calendar of someone from the household shows their own requests.
