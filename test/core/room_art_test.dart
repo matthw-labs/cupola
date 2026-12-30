@@ -217,17 +217,28 @@ void main() {
     AmbientRoom room(WidgetTester tester) =>
         tester.widget<AmbientRoom>(find.byType(AmbientRoom));
 
+    /// Pumps until the room has its picture. The decode is the engine's,
+    /// outside the test's clock, and a busy machine takes as long as it takes.
+    Future<void> decoded(WidgetTester tester) async {
+      final waited = Stopwatch()..start();
+      while (room(tester).picture == null) {
+        if (waited.elapsed > const Duration(seconds: 20)) {
+          fail('the picture was never decoded');
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+    }
+
     testWidgets('comes up over the lamp once decoded', (tester) async {
       final art = bakeRoomArt(_flat(const Color(0xFF8E44AD)))!;
       await pump(tester, null);
       expect(room(tester).picture, isNull);
 
       await pump(tester, art);
-      // The decode is the engine's, outside the test's clock.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump();
+      await decoded(tester);
       expect(room(tester).picture, isNotNull);
       expect(room(tester).presence, lessThan(1), reason: 'still coming up');
 
@@ -238,10 +249,7 @@ void main() {
     testWidgets('Reduce Motion seats the picture at once', (tester) async {
       final art = bakeRoomArt(_flat(const Color(0xFF27AE60)))!;
       await pump(tester, art, reduceMotion: true);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump();
+      await decoded(tester);
       expect(room(tester).picture, isNotNull);
       expect(room(tester).presence, 1);
       expect(room(tester).leaving, isNull);
@@ -250,9 +258,7 @@ void main() {
     testWidgets('goes back to the lamp when the title leaves', (tester) async {
       final art = bakeRoomArt(_flat(const Color(0xFFC0392B)))!;
       await pump(tester, art);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await decoded(tester);
       await tester.pumpAndSettle();
       expect(room(tester).picture, isNotNull);
 
