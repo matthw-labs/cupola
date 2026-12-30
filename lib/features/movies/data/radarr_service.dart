@@ -49,9 +49,9 @@ class RadarrService with ArrActivityMixin {
   }
 
   /// The wanted lists came back with Radarr 5. An older one answers 404 for
-  /// both, and says the same of each movie in its library: missing is a
-  /// monitored movie that is out and has no file, below the cutoff one whose
-  /// file says so. Read from there, Wanted is a list and not "the API is not
+  /// both, and says the same of each movie in its library: missing is what
+  /// [radarrMissingCount] counts, which is Radarr 5's own list, below the cutoff
+  /// a monitored movie whose file says so. Read from there, Wanted is a list and not "the API is not
   /// at this address" over an address that works.
   ///
   /// An address that really is wrong answers 404 for the library too, and that
@@ -82,7 +82,8 @@ class RadarrService with ArrActivityMixin {
       for (final movie in library.whereType<Map<String, dynamic>>())
         if (movie['monitored'] == true &&
             (list == 'missing'
-                ? movie['hasFile'] != true && movie['isAvailable'] == true
+                ? movie['hasFile'] != true &&
+                      (intOrNull(movie['year']) ?? 0) > 0
                 : mapOrNull(movie['movieFile'])?['qualityCutoffNotMet'] ==
                       true))
           movie,

@@ -7,6 +7,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/movies/data/radarr_service.dart';
+import 'package:cupola/features/movies/domain/models/radarr_movie.dart';
+import 'package:cupola/features/movies/domain/radarr_status.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/series/domain/models/sonarr_series.dart';
 
@@ -112,11 +114,18 @@ const _series = SonarrSeries(
 void main() {
   group('Radarr before 5, whose wanted lists are not there', () {
     final library = [
-      {'id': 1, 'monitored': true, 'isAvailable': true, 'hasFile': false},
-      {'id': 2, 'monitored': true, 'isAvailable': true, 'hasFile': false},
-      // Not out yet, and not looked for: neither is missing.
-      {'id': 3, 'monitored': true, 'isAvailable': false, 'hasFile': false},
-      {'id': 4, 'monitored': false, 'isAvailable': true, 'hasFile': false},
+      {'id': 1, 'monitored': true, 'year': 1999, 'hasFile': false},
+      // Announced and not out: Radarr 5 lists it, and so does the figure.
+      {
+        'id': 2,
+        'monitored': true,
+        'year': 2027,
+        'isAvailable': false,
+        'hasFile': false,
+      },
+      // Of no known year, and not looked for: neither is missing.
+      {'id': 3, 'monitored': true, 'year': 0, 'hasFile': false},
+      {'id': 4, 'monitored': false, 'year': 1999, 'hasFile': false},
       {
         'id': 5,
         'monitored': true,
@@ -139,6 +148,13 @@ void main() {
     test('are read from its library, page by page or whole', () async {
       final radarr = RadarrService(_RadarrFour(library));
       expect(ids(await radarr.getAllMissing()), [1, 2]);
+      expect(
+        radarrMissingCount([
+          for (final movie in library) RadarrMovie.fromJson(movie),
+        ]),
+        2,
+        reason: 'the figure and the list are one count',
+      );
       expect(ids(await radarr.getAllCutoff()), [5]);
       expect((await radarr.getCutoffPage(pageSize: 1)).total, 1);
       final second = await radarr.getMissingPage(page: 2, pageSize: 1);
