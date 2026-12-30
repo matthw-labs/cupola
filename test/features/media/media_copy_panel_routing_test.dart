@@ -57,6 +57,7 @@ class _RecordingRadarr extends FakeRadarrService {
     int id, {
     bool removeFromClient = true,
     bool blocklist = false,
+    bool? skipRedownload,
   }) async {
     removed.add(id);
   }

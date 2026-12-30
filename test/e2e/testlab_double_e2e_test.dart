@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/api/arr_bulk.dart';
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/features/activity/data/queue_retry.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
 import 'package:cupola/features/activity/presentation/activity_provider.dart';
 import 'package:cupola/features/import/presentation/manual_import_provider.dart';
@@ -459,6 +460,42 @@ void main() {
       );
       final jobs = await app.read(sabnzbdClientProvider).getQueue();
       expect(jobs.slots, isNotEmpty);
+    });
+
+    // Last, since it takes a download away. These servers are told not to
+    // look again by themselves, so the search is the app's to ask for.
+    test('another download: this one goes, is not picked again, and one is '
+        'looked for there alone', () async {
+      final app = await open();
+      final sonarr = app.read(
+        connectionArrServiceProvider((ServiceType.series, _tv)),
+      );
+      expect(await sonarr.looksAgainByItself(), isFalse);
+      final record = (await lab.records(
+        _tv,
+        'queue',
+      )).singleWhere((row) => '${row['title']}'.contains('Firefly'));
+
+      expect(
+        await tryAnotherDownload(sonarr, record['id'] as int),
+        QueueRetryOutcome.dropped,
+      );
+
+      final names = {for (final job in await lab.jobs()) job['filename']};
+      expect(names, isNot(contains(contains('Firefly'))));
+      expect(
+        (await lab.records(_tv, 'blocklist')).map((row) => row['sourceTitle']),
+        contains(record['title']),
+      );
+      Future<Iterable<Object?>> searches(String id) async => [
+        for (final command in await lab.list(id, 'command'))
+          if (command['name'] == 'EpisodeSearch')
+            (command['body'] as Map)['episodeIds'],
+      ];
+      expect(await searches(_tv), [
+        [record['episodeId']],
+      ]);
+      expect(await searches(_anime), isEmpty);
     });
   });
 }

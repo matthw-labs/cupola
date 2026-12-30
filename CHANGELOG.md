@@ -98,6 +98,12 @@
 - **A command Transmission, SABnzbd or NZBGet turns down** is no longer said to have maybe
   gone through, when the service had already answered no. Thanks to SlimGary, whose pull
   request (#26) pointed it out.
+- **Try another download** works when the download client will not remove the old one, as
+  behind a relay that forbids it. The whole request failed there. Now the release is
+  blocklisted, another is looked for, and Cupola says that the old download is still in the
+  client. It also starts the search itself on a Radarr, Sonarr, Lidarr or Readarr with
+  *Redownload Failed* off, where it promised one that never came. Thanks to Cole Axelson,
+  whose pull request (#18) found both.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

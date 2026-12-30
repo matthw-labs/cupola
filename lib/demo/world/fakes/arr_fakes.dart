@@ -231,6 +231,13 @@ abstract class ArrFake extends ServiceFake {
               'freeSpace': 12400000000000,
             },
           ]);
+        case final p when p == '$_base/config/downloadclient':
+          return NetworkReply.json(const {
+            'id': 1,
+            'enableCompletedDownloadHandling': true,
+            'autoRedownloadFailed': true,
+            'autoRedownloadFailedFromInteractiveSearch': true,
+          });
         case final p when p == '$_base/tag':
           return NetworkReply.json(const <Object?>[]);
         // No command running: nothing is being searched for.

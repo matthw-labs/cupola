@@ -9,6 +9,7 @@ import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/activity/data/queue_retry.dart';
 import 'package:cupola/features/activity/domain/activity_download.dart';
 import 'package:cupola/features/activity/domain/download_page.dart'
     show downloadClientOf, isTorrentClient;
@@ -255,6 +256,35 @@ String stuckActionNote(StuckAction action, ServiceQueueItem item) =>
       // Kept waiting says until when: [keptWaitingNote].
       StuckAction.keepWaiting => 'Hidden\u00A0· it comes back if nothing moves',
       StuckAction.openClient => '',
+    };
+
+/// What the card says once another download was asked for: [stuckActionNote]'s,
+/// or that the client kept this one.
+String triedAnotherNote(QueueRetryOutcome outcome, ServiceQueueItem item) =>
+    switch (outcome) {
+      QueueRetryOutcome.dropped => stuckActionNote(
+        StuckAction.tryAnotherDownload,
+        item,
+      ),
+      QueueRetryOutcome.keptByClient =>
+        '${arrName(item)} is looking for another download\u00A0· '
+            '${clientName(item)} did not remove this one',
+    };
+
+/// The release was given up and nothing is looking for another: the head of
+/// the sentence that says why.
+const searchNotStarted =
+    'This download will not be picked again, but the search for another did '
+    'not start';
+
+/// What the card says then.
+String searchNotStartedNote(QueueRetryOutcome outcome, ServiceQueueItem item) =>
+    switch (outcome) {
+      QueueRetryOutcome.dropped =>
+        'Dropped\u00A0· the search for another did not start',
+      QueueRetryOutcome.keptByClient =>
+        'The search for another did not start\u00A0· ${clientName(item)} did '
+            'not remove this one',
     };
 
 /// The note Keep waiting leaves, with its Undo beside it: `Hidden until

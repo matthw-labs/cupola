@@ -1013,19 +1013,42 @@ mixin ArrActivityMixin {
   /// (qBittorrent, SABnzbd…) rather than only from the \*arr queue.
   /// [blocklist] additionally records the release so the same one is not grabbed
   /// again, which, combined with a fresh search, is how a retry is expressed in
-  /// the \*arr API. There is no dedicated "retry" endpoint.
+  /// the \*arr API. There is no dedicated "retry" endpoint: `tryAnotherDownload`
+  /// (`queue_retry.dart`) is it. [skipRedownload] tells a server that looks
+  /// again by itself not to, because the caller does.
   Future<void> removeFromQueue(
     int id, {
     bool removeFromClient = true,
     bool blocklist = false,
+    bool? skipRedownload,
   }) async {
     await client.delete(
       '/api/${config.apiVersion}/queue/$id',
       queryParameters: {
         'removeFromClient': removeFromClient,
         'blocklist': blocklist,
+        'skipRedownload': ?skipRedownload,
       },
     );
+  }
+
+  /// Whether this server looks for another release by itself once one is
+  /// blocklisted: *Redownload Failed* in its download client settings, and the
+  /// same for a release picked by hand, where it has that switch. Both are on
+  /// unless somebody turned them off, so a server that does not say is taken
+  /// at its default.
+  Future<bool> looksAgainByItself() async {
+    try {
+      final response = await client.get(
+        '/api/${config.apiVersion}/config/downloadclient',
+      );
+      final data = response.data;
+      return data is! Map ||
+          (data['autoRedownloadFailed'] != false &&
+              data['autoRedownloadFailedFromInteractiveSearch'] != false);
+    } catch (_) {
+      return true;
+    }
   }
 
   /// Removes a release from the blocklist, allowing it to be grabbed again.

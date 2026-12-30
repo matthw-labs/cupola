@@ -5,7 +5,10 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
+import 'package:cupola/features/activity/data/queue_retry.dart';
 import 'package:cupola/features/activity/domain/service_type.dart';
+import 'package:cupola/features/activity/domain/stuck_download_fault.dart'
+    show searchNotStarted;
 import 'package:cupola/features/activity/presentation/activity_provider.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/domain/models/seerr_request.dart';
@@ -144,14 +147,21 @@ class ActivityActions {
     if (!result.confirmed) return;
     if (!context.mounted) return;
 
+    var outcome = QueueRetryOutcome.dropped;
     await _run(
       context,
       ref,
       service: serviceType.service,
-      action: () => ref
-          .read(connectionArrServiceProvider((serviceType, instanceId)))
-          .removeFromQueue(recordId, removeFromClient: true, blocklist: true),
+      action: () async => outcome = await tryAnotherDownload(
+        ref.read(connectionArrServiceProvider((serviceType, instanceId))),
+        recordId,
+      ),
       successMessage: 'Looking for another download',
+      successDetail: () => switch (outcome) {
+        QueueRetryOutcome.dropped => null,
+        QueueRetryOutcome.keptByClient =>
+          'The download client did not remove this one, so it is still there.',
+      },
       failureMessage: 'Could not try another download',
     );
   }
@@ -427,6 +437,10 @@ class ActivityActions {
     required String successMessage,
     required String failureMessage,
 
+    /// A second sentence for [successMessage], read once [action] is done: for
+    /// a write that can end in more than one way.
+    String? Function()? successDetail,
+
     /// Seerr requests arrive through a separately cached provider, so bumping
     /// the feed version alone re-runs the merge over the same stale list. The
     /// whole family goes, not just the acted-on connection: the lens's own
@@ -436,7 +450,13 @@ class ActivityActions {
   }) async {
     try {
       await action();
-      if (context.mounted) SnackBarHelper.success(context, successMessage);
+      if (context.mounted) {
+        final detail = successDetail?.call();
+        SnackBarHelper.success(
+          context,
+          detail == null ? successMessage : '$successMessage. $detail',
+        );
+      }
     } on SeerrRequestConflict catch (conflict) {
       // Deliberately not a `return`: the action did not fail, it was overtaken.
       // The stale thing is the list on screen, so this falls through to the
@@ -447,12 +467,19 @@ class ActivityActions {
     } catch (error) {
       // Why, in the classified words: a refusal is not an outage, and the
       // toast used to guess "may be unreachable" for both.
+      final searchFailed = error is QueueRetrySearchFailed;
+      final cause = searchFailed ? error.failureCause : error;
       if (context.mounted) {
         SnackBarHelper.error(
           context,
-          '$failureMessage. ${writeFailureReason(service, error)}',
-          cause: error,
+          '${searchFailed ? searchNotStarted : failureMessage}. '
+          '${writeFailureReason(service, cause)}',
+          cause: cause,
         );
+        // The download was given up all the same, so the lists changed.
+        if (searchFailed) {
+          _refresh(ref, invalidateRequests: invalidateRequests);
+        }
       }
       return false;
     }

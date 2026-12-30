@@ -12,6 +12,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/activity/data/acted_faults.dart';
+import 'package:cupola/features/activity/data/queue_retry.dart';
 import 'package:cupola/features/activity/domain/download_page.dart'
     show downloadClientOf;
 import 'package:cupola/features/activity/domain/service_type.dart';
@@ -87,16 +88,17 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           ),
         );
       case StuckAction.tryAnotherDownload:
+        var outcome = QueueRetryOutcome.dropped;
         await _write(
           action,
           item,
           service: item.service,
           failure: 'Could not try another download',
-          call: () => _arr(item).removeFromQueue(
+          call: () async => outcome = await tryAnotherDownload(
+            _arr(item),
             int.parse(item.id),
-            removeFromClient: true,
-            blocklist: true,
           ),
+          note: () => triedAnotherNote(outcome, item),
         );
       case StuckAction.lookForPeers:
         final torrent = downloadClientOf(item)!;
@@ -136,13 +138,15 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     connectionArrServiceProvider((_typeOf(item.service), item.instanceId)),
   );
 
-  /// The call, its failure said with its cause, and the note once it is done.
+  /// The call, its failure said with its cause, and the note once it is done:
+  /// [note]'s, for a call that can end in more than one way.
   Future<void> _write(
     StuckAction action,
     ServiceQueueItem item, {
     required ServiceKey service,
     required String failure,
     required Future<void> Function() call,
+    String Function()? note,
   }) async {
     setState(() => takingAction = action);
     try {
@@ -150,17 +154,25 @@ mixin StuckActionTaker<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     } catch (error) {
       if (mounted) {
         setState(() => takingAction = null);
+        final cause = error is QueueRetrySearchFailed
+            ? error.failureCause
+            : error;
+        // Given up all the same: the card says how far it went.
+        if (error case QueueRetrySearchFailed(:final outcome)) {
+          _acted(item, action, searchNotStartedNote(outcome, item));
+        }
         SnackBarHelper.error(
           context,
-          '$failure. ${writeFailureReason(service, error)}',
-          cause: error,
+          '${error is QueueRetrySearchFailed ? searchNotStarted : failure}. '
+          '${writeFailureReason(service, cause)}',
+          cause: cause,
         );
       }
       return;
     }
     if (!mounted) return;
     setState(() => takingAction = null);
-    _acted(item, action, stuckActionNote(action, item));
+    _acted(item, action, note?.call() ?? stuckActionNote(action, item));
   }
 
   void _acted(ServiceQueueItem item, StuckAction action, String note) {
