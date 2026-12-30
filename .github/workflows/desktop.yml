@@ -97,6 +97,27 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Flutter action unpacks the SDK with `unzip`, which the runner's Git
+      # for Windows stopped shipping (actions/runner-images#15504). The image
+      # does carry 7-Zip, so it stands in where `unzip` is missing: this answers
+      # the one call the action makes, `unzip -q -o <archive> -d <folder>`.
+      - name: Stand in for a missing unzip
+        shell: bash
+        run: |
+          command -v unzip && exit 0
+          mkdir -p "$RUNNER_TEMP/unzip-shim"
+          cat > "$RUNNER_TEMP/unzip-shim/unzip" <<'SHIM'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [[ $# -ne 5 || "$1 $2 $4" != "-q -o -d" ]]; then
+            echo "unzip stand-in: unexpected arguments: $*" >&2
+            exit 2
+          fi
+          exec 7z x -y -bso0 -bsp0 "-o$5" "$3"
+          SHIM
+          chmod +x "$RUNNER_TEMP/unzip-shim/unzip"
+          echo "$RUNNER_TEMP/unzip-shim" >> "$GITHUB_PATH"
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
