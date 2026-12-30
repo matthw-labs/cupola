@@ -96,7 +96,7 @@ class DelugeDaemonDetached extends DelugeException
 /// away on arrival.
 ///
 /// **3. The Web UI and the daemon are two programs** ([DelugeDaemonDetached]).
-/// While they are apart some `core.*` calls answer "Unknown method", some an
+/// While they are apart some of the daemon's calls answer "Unknown method", some an
 /// `AttributeError`, and some never answer at all. So a call meant for the
 /// daemon is made only on proof it is there ([_ensureDaemon]), and when it is
 /// not, the one step a person would take in Connection Manager is tried first.
@@ -204,11 +204,23 @@ class DelugeClient {
     }
     final code = answer.code;
     if (code == null) return answer.result;
-    if (code == _codeUnknownMethod && method.startsWith('core.')) {
+    if (code == _codeUnknownMethod && await _leftByTheDaemon(method)) {
       _daemonSeenAt = null;
       throw const DelugeDaemonDetached();
     }
     throw DelugeException(sentenceOf(answer.message), rejectedByDaemon: true);
+  }
+
+  /// Whether [method], unknown to the Web UI, is one its daemon would know: the
+  /// Web UI forgets every method of a daemon it has lost.
+  ///
+  /// `core.*` and `daemon.*` are always there. A plugin's, such as `label.*`,
+  /// is unknown to a daemon that does not run the plugin too, so for those the
+  /// Web UI is asked whether it has a daemon at all.
+  Future<bool> _leftByTheDaemon(String method) async {
+    if (method.startsWith('core.') || method.startsWith('daemon.')) return true;
+    if (method.startsWith('web.') || method.startsWith('auth.')) return false;
+    return await _call('web.connected') != true;
   }
 
   static const _rejected = DelugeException(

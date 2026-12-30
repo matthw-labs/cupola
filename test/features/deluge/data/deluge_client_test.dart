@@ -392,6 +392,48 @@ void main() {
         throwsA(isA<DelugeDaemonDetached>()),
       );
     });
+
+    test('an unknown label method is the daemon gone, when it is, and the '
+        'question is asked again once it is back', () async {
+      final web = FakeDelugeWeb();
+      final client = _clientOver(web);
+      await client.snapshot();
+
+      // The Web UI restarted: no daemon behind it, and no method of one known.
+      web.connected = false;
+      web.reply(
+        'label.get_labels',
+        (_) => web.connected
+            ? const ['tv']
+            : const DelugeReply.error('Unknown method', code: 2),
+      );
+      web.on('label.set_torrent', null);
+
+      await client.setLabel(_pack, 'tv');
+
+      expect(web.to('web.connect'), hasLength(1));
+      expect(web.to('label.set_torrent'), hasLength(1));
+    });
+
+    test('with the daemon there, it is the plugin that is off', () async {
+      final web = FakeDelugeWeb();
+      final client = _clientOver(web);
+      await client.snapshot();
+      web.on(
+        'label.get_labels',
+        const DelugeReply.error('Unknown method', code: 2),
+      );
+
+      await expectLater(
+        client.setLabel(_pack, 'tv'),
+        throwsA(
+          isA<DelugeException>()
+              .having((e) => e, 'type', isNot(isA<DelugeDaemonDetached>()))
+              .having((e) => e.rejectedByDaemon, 'refused', isTrue),
+        ),
+      );
+      expect(web.to('web.connect'), isEmpty);
+    });
   });
 
   group('the snapshot, off a real 2.2.0', () {
