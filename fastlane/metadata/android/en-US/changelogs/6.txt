@@ -1,0 +1,8 @@
+Proxmox VE, Deluge, Portainer, Dockhand, Komodo and Arcane join: 25 services.
+Magnet links, .torrent and .nzb files open in Cupola.
+All your TrueNAS virtual machines, and TrueNAS 27.
+Android 17: Cupola asks for the local network and reaches your servers again.
+Play is back on Jellyfin titles.
+A name of your own domain that leads home takes http://.
+Try another download works when the client keeps the old one.
+Larger text and TalkBack read whole.
