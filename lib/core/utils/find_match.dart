@@ -87,13 +87,18 @@ String foldForFind(String text) {
   final lower = text.toLowerCase();
   final out = StringBuffer();
   for (final rune in lower.runes) {
+    // An accent written apart from its letter goes with the ones above.
+    if (rune >= 0x0300 && rune <= 0x036F) continue;
     final char = String.fromCharCode(rune);
     out.write(_plain[char] ?? char);
   }
   return out.toString();
 }
 
-final RegExp _notAWordCharacter = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+/// A mark is part of the word it is written in: Thai writes its vowels and
+/// tones as marks, and a word cut at each of them left single consonants, which
+/// are in every title.
+final RegExp _notAWordCharacter = RegExp(r'[^\p{L}\p{N}\p{M}]+', unicode: true);
 
 /// The words of [text] as they are compared, [foldForFind]ed.
 List<String> findWords(String text) => findWordsOfFolded(foldForFind(text));
@@ -170,9 +175,12 @@ List<TextRange> findMarks(String query, String text) {
     var start = word.start;
     var end = word.start;
     final runes = text.substring(word.start, word.end).runes.iterator;
-    while (consumed < from + prefix.length && runes.moveNext()) {
+    while (runes.moveNext()) {
       final char = String.fromCharCode(runes.current);
-      consumed += foldForFind(char).length;
+      final length = foldForFind(char).length;
+      // Past the last letter only an accent written apart from it is taken.
+      if (consumed >= from + prefix.length && length > 0) break;
+      consumed += length;
       end += char.length;
       if (consumed <= from) start = end;
     }
@@ -193,4 +201,4 @@ List<TextRange> findMarks(String query, String text) {
   return merged;
 }
 
-final RegExp _wordSpan = RegExp(r'[\p{L}\p{N}]+', unicode: true);
+final RegExp _wordSpan = RegExp(r'[\p{L}\p{N}\p{M}]+', unicode: true);

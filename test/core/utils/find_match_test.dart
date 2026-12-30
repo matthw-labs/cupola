@@ -120,6 +120,11 @@ void main() {
       expect(findMarks('図書館', title).single.textInside(title), '図書館');
     });
 
+    test('marks a letter with the accent written apart from it', () {
+      expect(marked('cafe', 'Cafe\u0301 au lait'), 'Cafe\u0301');
+      expect(marked('กิน', 'คนกินแดด'), 'กิน');
+    });
+
     test('marks nothing for a query that opens no word', () {
       expect(findMarks('phants', 'Elephants Dream'), isEmpty);
       expect(findMarks('', 'Elephants Dream'), isEmpty);
@@ -128,6 +133,17 @@ void main() {
     test('marks a word once when two typed words open the same one', () {
       expect(marked('dr dra', 'Dragon'), 'Dr');
     });
+  });
+
+  test('Thai is matched with its vowels and tones, not by its consonants', () {
+    expect(matchesFindQuery('กิน', 'นักรบ'), isFalse);
+    expect(matchesFindQuery('กิน', 'คนกินแดด'), isTrue);
+    expect(findWords('นักรบ'), ['นักรบ']);
+  });
+
+  test('an accent written apart from its letter is the same accent', () {
+    expect(matchesFindQuery('bjork', 'Bjo\u0308rk'), isTrue);
+    expect(matchesFindQuery('Bjo\u0308rk', 'Björk'), isTrue);
   });
 
   group('FindIndex', () {
