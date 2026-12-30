@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/features/services/presentation/service_home_screen.dart';
+import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import '../../../test_helpers/tooltip_finders.dart';
 
@@ -122,6 +123,63 @@ void main() {
 
     expect(router.state.uri.toString(), '/stack');
     expect(find.text('Stack home'), findsOneWidget);
+  });
+
+  testWidgets('a screen reader hears the service even where its name has no '
+      'room beside the connection', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view
+      ..physicalSize = const Size(320, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = _buildRouter('/stack/qbittorrent');
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          initialActiveInstancesProvider.overrideWithValue(const {}),
+          currentSettingsProvider.overrideWith(
+            (ref) => const SettingsModel(
+              instances: [
+                ServiceInstance(
+                  id: 'qbittorrent',
+                  service: ServiceKey.qbittorrent,
+                  label: 'HD',
+                  url: 'https://one.lan',
+                  credential: 'k',
+                ),
+                ServiceInstance(
+                  id: 'qbittorrent-2',
+                  service: ServiceKey.qbittorrent,
+                  label: '4K',
+                  url: 'https://two.lan',
+                  credential: 'k',
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: Material(child: child),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final drawn = tester.widget<Text>(
+      find.byKey(const ValueKey('service-home-title-qbittorrent')),
+    );
+    expect(drawn.data, isEmpty, reason: 'the case this test is about');
+    expect(find.semantics.byLabel(ServiceKey.qbittorrent.shortTitle), findsOne);
+    expect(find.semantics.byLabel('Lens: HD'), findsOne);
+    handle.dispose();
   });
 
   testWidgets('the activity action sits on the gutter, not short of it', (

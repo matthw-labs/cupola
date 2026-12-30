@@ -201,8 +201,6 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.l),
-            ServiceMarkTile(icon: service.icon, size: 36),
-            const SizedBox(width: AppSpacing.m),
             // Flexible, and the badge beside it is not: when the bar runs
             // out of room the *service name* is what gives way. Which service
             // you are in you already know: you navigated here. Which
@@ -214,35 +212,51 @@ class _ServiceDashboardAppBar extends ConsumerWidget {
             // beside a badge that leaves it no room for even that it is not
             // drawn, since `R…` says less than the mark and the badge do.
             Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final least =
-                            TextScaleMetrics.widestWord(name, AppType.feature) *
-                            _leastName;
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            badged && least > box.maxWidth ? '' : name,
-                            key: ValueKey(
-                              'service-home-title-${service.routeParam}',
-                            ),
-                            style: AppType.feature.copyWith(color: room.ink),
-                            textScaler: TextScaleMetrics.displayScalerOf(
-                              context,
-                            ),
-                            maxLines: 1,
-                            softWrap: false,
-                          ),
-                        );
-                      },
+              // The service is said here, for the mark and the name together,
+              // since the name is not always drawn.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                label: service.shortTitle,
+                child: Row(
+                  children: [
+                    ServiceMarkTile(icon: service.icon, size: 36),
+                    const SizedBox(width: AppSpacing.m),
+                    Flexible(
+                      child: ExcludeSemantics(
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final least =
+                                TextScaleMetrics.widestWord(
+                                  name,
+                                  AppType.feature,
+                                ) *
+                                _leastName;
+                            return FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                badged && least > box.maxWidth ? '' : name,
+                                key: ValueKey(
+                                  'service-home-title-${service.routeParam}',
+                                ),
+                                style: AppType.feature.copyWith(
+                                  color: room.ink,
+                                ),
+                                textScaler: TextScaleMetrics.displayScalerOf(
+                                  context,
+                                ),
+                                maxLines: 1,
+                                softWrap: false,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                  InstanceLensBadge(service: service),
-                ],
+                    InstanceLensBadge(service: service),
+                  ],
+                ),
               ),
             ),
             if (trailingAction != null)
