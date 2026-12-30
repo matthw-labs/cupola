@@ -6,8 +6,8 @@ import { pick } from '../data/faq';
 <Guide
   page="homelab"
   shot="truenas"
-  lede="Your media apps run on a server, and Cupola reaches it too: TrueNAS, Unraid, Proxmox VE, Dockge and Nginx Proxy Manager, in the same app."
-  services={['truenas', 'unraid', 'proxmox', 'dockge', 'nginx_proxy_manager']}
+  lede="Your media apps run on a server, and Cupola reaches it too: TrueNAS, Unraid, Proxmox VE, Nginx Proxy Manager and your container manager, in the same app."
+  services={['truenas', 'unraid', 'proxmox', 'dockge', 'portainer', 'dockhand', 'komodo', 'arcane', 'nginx_proxy_manager']}
   questions={pick('away', 'certs', 'tested')}
   related={['away', 'downloads', 'contribute']}
 >
@@ -27,6 +27,9 @@ import { pick } from '../data/faq';
 
   <h2>Dockge</h2>
   <p>Your compose stacks with live terminal output. Start, stop, restart and update them, or edit and deploy the compose file.</p>
+
+  <h2>Portainer, Dockhand, Komodo and Arcane</h2>
+  <p>If one of them runs your containers instead, you get one board of every stack and container, with what crashed, is unhealthy or keeps restarting on top. Start, stop, restart and update a stack, start, stop and restart a container, and read its log.</p>
 
   <h2>Nginx Proxy Manager</h2>
   <p>Your hosts, what is broken, and which certificates expire soon. Turn hosts on or off and renew certificates. It signs in with email and password, the only login it offers.</p>

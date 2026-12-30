@@ -104,9 +104,9 @@ export const pages = {
     path: '/homelab/',
     slug: 'homelab',
     name: 'NAS and homelab',
-    title: 'TrueNAS, Unraid and Dockge from your phone · Cupola',
+    title: 'TrueNAS, Proxmox and Portainer on your phone · Cupola',
     heading: 'Your server, in the same app.',
-    description: 'TrueNAS pools and apps, Unraid arrays and VMs, Dockge stacks with a live terminal, Nginx Proxy Manager hosts: the box under your media apps, in Cupola.',
+    description: 'TrueNAS pools, Proxmox VE and Unraid machines, Dockge, Portainer, Dockhand, Komodo and Arcane stacks, Nginx Proxy Manager: the box under your media apps.',
     light: 'lamp',
   },
   alternatives: {
