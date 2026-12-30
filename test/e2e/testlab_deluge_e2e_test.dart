@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/features/deluge/data/deluge_client.dart';
@@ -10,6 +11,7 @@ import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/settings/data/service_verification.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
+import '../test_helpers/testlab_control.dart';
 import '../test_helpers/testlab_host.dart';
 
 /// A Deluge somebody uses: the `homelab` house of the testlab
@@ -93,6 +95,56 @@ void main() {
     );
     expect(again.totalDone, greaterThanOrEqualTo(held.totalDone));
   });
+
+  test('a label is written although the Web UI has just restarted, with no '
+      'daemon behind it', () async {
+    final torrent = await named(stopped);
+    addTearDown(() => client.setLabel(torrent.hash, torrent.label));
+    // The proof of the daemon stands, so nothing looks for it before the call.
+    final now = DateTime.now();
+    client.clock = () => now;
+    await client.snapshot();
+    await labCommand(['restart', 'deluge']);
+    await _untilItAnswers(address);
+
+    await client.setLabel(torrent.hash, 'linux');
+
+    client.clock = DateTime.now;
+    expect((await named(stopped)).label, 'linux');
+  }, timeout: const Timeout(Duration(minutes: 2)));
+}
+
+/// Waits for the Web UI, asking it nothing that would connect it.
+Future<void> _untilItAnswers(String address) async {
+  final dio = Dio(BaseOptions(receiveTimeout: const Duration(seconds: 2)));
+  addTearDown(dio.close);
+  for (var tries = 0; tries < 60; tries++) {
+    try {
+      final login = await dio.post<dynamic>(
+        '$address/json',
+        data: {
+          'method': 'auth.login',
+          'params': [_password()],
+          'id': 1,
+        },
+      );
+      final cookie = login.headers['set-cookie']!.first.split(';').first;
+      final unknown = await dio.post<dynamic>(
+        '$address/json',
+        data: {'method': 'label.get_labels', 'params': const [], 'id': 2},
+        options: Options(headers: {'Cookie': cookie}),
+      );
+      expect(
+        ((unknown.data as Map)['error'] as Map?)?['code'],
+        2,
+        reason: 'a Web UI just started knows no method of a daemon',
+      );
+      return;
+    } on DioException {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
+  fail('the Web UI did not come back');
 }
 
 Future<DelugeTorrent> _until(

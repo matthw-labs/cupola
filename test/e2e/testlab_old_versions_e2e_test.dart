@@ -3,6 +3,8 @@ library;
 
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/api/api_client.dart';
@@ -10,8 +12,12 @@ import 'package:cupola/features/discover/data/seerr_auth_service.dart';
 import 'package:cupola/features/discover/data/seerr_service.dart';
 import 'package:cupola/features/discover/data/seerr_session.dart';
 import 'package:cupola/features/discover/domain/seerr_server_facts.dart';
+import 'package:cupola/features/import/data/manual_import_service.dart';
+import 'package:cupola/features/import/domain/manual_import_models.dart';
+import 'package:cupola/features/import/presentation/manual_import_provider.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
 import 'package:cupola/features/movies/data/radarr_service.dart';
+import 'package:cupola/features/movies/domain/radarr_status.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_service.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
@@ -109,6 +115,93 @@ void main() {
       expect(folders.single['path'], startsWith('/media/movies'));
       final failing = (await radarr.getHealth()).where((c) => c.needsYou);
       expect(failing.map((check) => check.source), contains('IndexerRssCheck'));
+    });
+
+    test(
+      'a movie nobody can watch yet is in Wanted and in the figure',
+      () async {
+        Future<(int?, int)> counts() async => (
+          (await radarr.getMissingPage()).total,
+          radarrMissingCount(await radarr.getMoviesOrThrow()),
+        );
+        expect(await counts(), (3, 3));
+        // Avatar 5, dated 2031.
+        final found = await radarr.lookupMovieByTmdbId(393209);
+        final profile = (await radarr.getQualityProfilesOrThrow()).first;
+        final added = await radarr.addMovie(
+          found,
+          qualityProfileId: profile['id'] as int,
+          rootFolderPath: '/media/movies',
+          searchForMovie: false,
+        );
+        addTearDown(() => radarr.deleteMovie(added.id));
+        await _refreshed(client, 'RefreshMovie');
+        final path = '/api/v3/movie/${added.id}';
+        final row = (await client.get(path)).data as Map<String, dynamic>;
+        await client.put(
+          path,
+          data: {...row, 'minimumAvailability': 'released'},
+        );
+        final held = (await radarr.getMovieOrThrow(added.id))!;
+        expect(
+          held.isExpectedOnDisk,
+          isFalse,
+          reason: 'the case this is about',
+        );
+        expect(await counts(), (4, 4));
+      },
+    );
+
+    test('an import that ended is not the one whose answer got lost', () async {
+      const path = '/media/nowhere/Lost.2001.mkv';
+      final movie = (await radarr.getMoviesOrThrow()).first;
+      final item = ManualImportItem.fromJson({
+        'path': path,
+        'name': 'Lost.2001',
+        'movie': {'id': movie.id, 'title': movie.title},
+        'quality': {
+          'quality': {'id': 7, 'name': 'Bluray-1080p'},
+          'revision': {'version': 1, 'real': 0},
+        },
+        'languages': [
+          {'id': 1, 'name': 'English'},
+        ],
+      });
+      final service = ManualImportService(
+        client: client,
+        service: ServiceKey.radarr,
+      );
+      final sent = await service.startManualImport([
+        item,
+      ], importMode: ManualImportMode.copy);
+      await _until(() async => !(await service.getCommand(sent.id)).isActive);
+      expect((await service.findManualImport({path}))?.id, sent.id);
+
+      final mute = _Mute(
+        baseUrl: 'http://$labHost:7878',
+        apiKey: lab['RADARR_API_KEY']!,
+      );
+      addTearDown(mute.close);
+      final container = ProviderContainer(
+        overrides: [
+          manualImportServiceProvider(ServiceKey.radarr).overrideWith(
+            (ref) =>
+                ManualImportService(client: mute, service: ServiceKey.radarr),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final flow = container.read(manualImportFlowProvider.notifier);
+      flow.state = container
+          .read(manualImportFlowProvider)
+          .copyWith(
+            service: ServiceKey.radarr,
+            items: [item],
+            selectedPaths: {path},
+          );
+      expect(await flow.confirmImport(), isNull);
+      expect(mute.swallowed, 1);
+      expect(container.read(manualImportFlowProvider).error, isNotNull);
     });
 
     test('adds a movie, changes it and takes it away', () async {
@@ -344,6 +437,28 @@ void main() {
       ),
     );
   });
+}
+
+/// Reads as [ApiClient] does, and loses every command on its way out.
+class _Mute extends ApiClient {
+  _Mute({required super.baseUrl, required super.apiKey});
+
+  int swallowed = 0;
+
+  @override
+  Future<Response<dynamic>> post(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
+  }) async {
+    swallowed++;
+    throw DioException(
+      requestOptions: RequestOptions(path: path),
+      type: DioExceptionType.receiveTimeout,
+    );
+  }
 }
 
 /// Waits for [done], which a service that acts in its own time decides.

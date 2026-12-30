@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.5.0-beta
+
+Proxmox VE, Deluge and four more container managers join, twenty-five services in all,
+and magnet links, `.torrent` and `.nzb` files open in Cupola. This update installs over
+1.4.0-beta and keeps your connections.
 
 ### Added
 
@@ -39,6 +43,21 @@
   Cupola, and your key's permissions are read by that release's rules.
 - **Bookshelf connects through the Readarr entry.** Use its address and API key there, and
   author pages no longer call it retired.
+
+### Changed
+
+- **The Stack counts what needs you.** Its header could read *19 of 19 answering* over
+  rows that named five services in trouble. Header and rows follow one count now, and
+  services in the same state share one line.
+- **A service's Overview keeps its figures in view.** The tiles under the header share the
+  width of the screen instead of running past its edge, and *Needs you* counts in words:
+  `1 fault`, `18 faults`.
+- **A TrueNAS pool with errors on a disk reads *Has errors***, where it said *Healthy* beside
+  the disk's own errors.
+- **A title's page** gives its overview and credits an *About* heading, leaves out a rating
+  that has nothing for the title, and says *Added without a request* for what Seerr found
+  by itself.
+- **One family of icons and one shape of corner** on every screen and every system.
 
 ### Fixed
 
@@ -105,6 +124,9 @@
   client. It also starts the search itself on a Radarr, Sonarr, Lidarr or Readarr with
   *Redownload Failed* off, where it promised one that never came. Thanks to Cole Axelson,
   whose pull request (#18) found both.
+- **A connection with an address for home** goes back to it sooner. If the phone was busy
+  as Cupola opened, the connection could stay on its address for away until the next check,
+  five minutes later. Home gets a second try after a few seconds.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The
@@ -153,6 +175,26 @@
   run of episodes: *Needs you* says how many episodes and in which seasons.
 - A season pack that is stuck reads as a sentence in *Needs you* and its notification,
   `Slow Horses S4 E1–E6 is stuck`.
+
+### Known limits
+
+- **Proxmox VE** has been tried on one real 9.3 node, not on a cluster of several, on Ceph
+  or on version 8. The SPICE viewer is left out, and what Proxmox keeps for root is shown
+  with the command to run.
+- **Before Proxmox VE 9.1**, *Take it out of the rules too*, asked when a guest leaves high
+  availability, is shown and has no effect.
+- **A container's log** shows its newest lines and does not follow on by itself.
+- **Komodo 1** has not been tried.
+- **Magnet links and files** open Cupola on Android, iPhone, iPad and Mac, not on Windows
+  or Linux.
+- **New TrueNAS virtual machines** are made in TrueNAS from 25.04.2 on. Cupola runs the
+  ones you have.
+- **Tracearr** needs version 2.7.0 or newer. History has no filter by library,
+  because Tracearr's history does not offer one, and Live has no filters yet.
+- **Authors find in your library only**: Readarr no longer offers a lookup to ask.
+- **A paused Unraid container offers no action**, because the Unraid API we
+  support has no way to resume one.
+- **The Android code scanner** has been tried on an emulator, not yet on a phone.
 
 ## 1.4.0-beta
 

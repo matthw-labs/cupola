@@ -211,8 +211,10 @@ class DelugeClient {
     throw DelugeException(sentenceOf(answer.message), rejectedByDaemon: true);
   }
 
-  /// Whether [method], unknown to the Web UI, is one its daemon would know: the
-  /// Web UI forgets every method of a daemon it has lost.
+  /// Whether [method], unknown to the Web UI, is one its daemon would know: a
+  /// Web UI that has just started knows no method of a daemon until it is
+  /// connected to one. (One that lost its daemon later knows them still, and
+  /// never answers.)
   ///
   /// `core.*` and `daemon.*` are always there. A plugin's, such as `label.*`,
   /// is unknown to a daemon that does not run the plugin too, so for those the
