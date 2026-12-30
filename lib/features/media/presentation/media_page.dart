@@ -13,6 +13,7 @@ import 'package:cupola/core/capability/role_gate_provider.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/status/lexicon.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/features/media/domain/media_copy_panel.dart';
 import 'package:cupola/features/media/domain/media_reading.dart';
 import 'package:cupola/features/media/domain/media_copies.dart';
 import 'package:cupola/core/theme.dart';
@@ -736,10 +737,31 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         item.service == ServiceKey.radarr &&
         item.instanceId == lead.connection.id &&
         item.mediaId == panelCopy.id;
-    final panelDownload = queued.where(isPanelDownload).firstOrNull;
+    // The panel is about one download of the copy, and opens that one; any
+    // other of the same copy is listed.
+    final panelDownload =
+        lead is MediaLeadCopy &&
+            panelCopy != null &&
+            lead.status.pipeline != null
+        ? mediaPanelDownload(
+            queued.where(isPanelDownload).toList(),
+            mediaCopyDownload(
+              ref
+                      .watch(
+                        mediaRadarrQueueProvider((
+                          connectionId: lead.connection.id,
+                          movieId: panelCopy.id,
+                        )),
+                      )
+                      .value ??
+                  const [],
+              lead.status,
+            ).record,
+          )
+        : queued.where(isPanelDownload).firstOrNull;
     final titleDownloads = [
       for (final item in mediaPageTitleDownloads(rows, queued))
-        if (!isPanelDownload(item)) item,
+        if (!identical(item, panelDownload)) item,
     ];
     final request = lead is MediaLeadRequest ? _requestOf(lead, rows) : null;
     // The request the add sheet may offer instead, read here, where the page

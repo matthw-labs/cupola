@@ -45,6 +45,9 @@ import 'package:cupola/features/media/presentation/media_episode_providers.dart'
 import 'package:cupola/features/media/presentation/media_episode_sheet.dart';
 import 'package:cupola/features/media/presentation/media_episodes_graph.dart';
 import 'package:cupola/features/series/domain/models/sonarr_episode_file.dart';
+import 'package:cupola/features/services/domain/in_flight.dart';
+import 'package:cupola/features/services/domain/source_coverage.dart';
+import 'package:cupola/features/services/presentation/services_queue.dart';
 import 'package:cupola/features/settings/domain/service_instance.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
@@ -456,6 +459,34 @@ const _stuckRecord = {
     },
   ],
 };
+
+/// Another download of it, moving, which Radarr lists first.
+const _movingRecord = {
+  'id': 1,
+  'movieId': 7,
+  'title': 'Nosferatu.1922.2160p.WEB-DL',
+  'downloadClient': 'SABnzbd',
+  'size': 9000000000,
+  'sizeleft': 2520000000,
+  'status': 'downloading',
+  'trackedDownloadState': 'downloading',
+};
+
+/// [record]'s row in the household's queue.
+ServiceQueueItem _queueRow(
+  Map<String, Object> record, {
+  required double progress,
+  InFlightFault? fault,
+}) => ServiceQueueItem(
+  service: ServiceKey.radarr,
+  instanceId: _radarr.id,
+  id: '${record['id']}',
+  mediaId: 7,
+  title: 'Nosferatu',
+  clientLabel: '${record['downloadClient']}',
+  progress: progress,
+  fault: fault,
+);
 
 /// Radarr tracks the film and holds no file, with [queue]; Jellyfin has
 /// none.
@@ -1489,6 +1520,42 @@ void main() {
             (ref, copy) async => [_stuckRecord],
           ),
           mediaRadarrSearchProvider.overrideWith((ref, copy) async => null),
+        ],
+      ),
+      CatalogScene(
+        'Two downloads of one movie, one stuck · the panel is about the stuck '
+        'one, its client and its release; the other keeps its row',
+        (_) => const MediaPage(mediaKey: _key),
+        width: 390,
+        height: 1240,
+        id: 'two-downloads-one-stuck',
+        overrides: [
+          mediaRowsProvider.overrideWith(
+            (ref, key) => _wanted(
+              ArrQueueSnapshot.fromQueueItems([
+                _movingRecord,
+                _stuckRecord,
+              ], idsFor: (item) => [item['movieId'] as int]),
+            ),
+          ),
+          titleLightProvider.overrideWith((ref, url) async => _lights[url]),
+          mediaRadarrQueueProvider.overrideWith(
+            (ref, copy) async => [_movingRecord, _stuckRecord],
+          ),
+          mediaRadarrSearchProvider.overrideWith((ref, copy) async => null),
+          servicesQueueProvider.overrideWith(
+            (ref) async => (
+              items: [
+                _queueRow(_movingRecord, progress: 0.72),
+                _queueRow(
+                  _stuckRecord,
+                  progress: 0.47,
+                  fault: InFlightFault.stalled,
+                ),
+              ],
+              coverage: SourceCoverage.none,
+            ),
+          ),
         ],
       ),
       CatalogScene(
