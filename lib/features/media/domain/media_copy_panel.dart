@@ -1,4 +1,4 @@
-import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/core/status/arr_queue_snapshot.dart';
 import 'package:cupola/core/utils/byte_format.dart';
 import 'package:cupola/core/utils/date_format.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
@@ -76,6 +76,39 @@ class MediaCopyPanel {
 
   /// The arr is working on it: a spinner beside the headline.
   final bool busy;
+}
+
+/// The one download a copy's panel is about, and the state it is in: the
+/// gravest of [records] (`MediaPipeline.salience`), the first of them when
+/// several are as grave, as the queue's own fold ranks them.
+///
+/// The state is read off that record, so what the panel says and what its
+/// actions reach are always the same download. [status], the copy's own,
+/// stands while no record says better.
+({Map<String, dynamic>? record, MediaStatusInfo status}) mediaCopyDownload(
+  List<Map<String, dynamic>> records,
+  MediaStatusInfo status,
+) {
+  Map<String, dynamic>? gravest;
+  ArrQueueEntry? entry;
+  for (final record in records) {
+    final read = ArrQueueEntry.fromQueueItem(record);
+    if (read == null) continue;
+    if (entry == null || read.pipeline.salience > entry.pipeline.salience) {
+      gravest = record;
+      entry = read;
+    }
+  }
+  return (
+    record: gravest,
+    status: entry == null
+        ? status
+        : mediaStatusFromQueue(
+            availability: status.availability,
+            monitored: !status.unmonitored,
+            queueEntry: entry,
+          ),
+  );
 }
 
 /// The panel of a copy held by the connection called [name], whose state is

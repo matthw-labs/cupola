@@ -64,9 +64,12 @@ class MediaCopyPanelCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final downloading = status.pipeline != null;
-    final record = downloading
-        ? ref.watch(mediaRadarrQueueProvider(_copy)).value?.firstOrNull
-        : null;
+    final (:record, status: shown) = mediaCopyDownload(
+      downloading
+          ? ref.watch(mediaRadarrQueueProvider(_copy)).value ?? const []
+          : const [],
+      status,
+    );
     // The search is re-asked only while it runs, and only while this page is
     // the one on screen (`mediaRadarrSearchPollProvider`).
     if (!downloading) {
@@ -83,7 +86,7 @@ class MediaCopyPanelCard extends ConsumerWidget {
         : ref.watch(mediaRadarrSearchProvider(_copy)).value;
     final panel = mediaCopyPanel(
       name: name,
-      status: status,
+      status: shown,
       monitored: movie.monitored,
       record: record,
       searchedAt: searchedAt,

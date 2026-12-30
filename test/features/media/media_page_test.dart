@@ -32,6 +32,7 @@ import 'package:cupola/features/media/presentation/media_sources_provider.dart';
 import 'package:cupola/features/media/domain/media_reading.dart';
 import 'package:cupola/features/media/domain/media_copies.dart';
 import 'package:cupola/features/services/domain/in_flight.dart';
+import 'package:cupola/features/media/presentation/media_page_lead.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/operator_adds_via_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -351,6 +352,27 @@ void main() {
     expect(at.queryParameters['i'], WorldIds.radarr);
 
     await harness.unmount(tester);
+  });
+
+  test('the panel opens the download it is about, by the client\'s id or by '
+      'the queue\'s', () {
+    ServiceQueueItem item(String id, {String? downloadId}) => ServiceQueueItem(
+      service: ServiceKey.radarr,
+      title: 'Big Buck Bunny',
+      progress: null,
+      clientLabel: 'qBittorrent',
+      id: id,
+      downloadId: downloadId,
+    );
+    final moving = item('8', downloadId: 'AAA');
+    final stuck = item('9', downloadId: 'BBB');
+    final both = [moving, stuck];
+    expect(mediaPanelDownload(both, {'id': 9, 'downloadId': 'bbb'}), stuck);
+    expect(mediaPanelDownload([item('8'), item('9')], {'id': 9})?.id, '9');
+    expect(mediaPanelDownload(both, {'id': 7, 'downloadId': 'ccc'}), isNull);
+    // The queue's record has not arrived.
+    expect(mediaPanelDownload([stuck], null), stuck);
+    expect(mediaPanelDownload(both, null), isNull);
   });
 
   testWidgets('Files & quality opens on each copy\'s file, read only then', (

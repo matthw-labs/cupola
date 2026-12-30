@@ -293,6 +293,198 @@ void main() {
     await room.close();
   });
 
+  group('a backup of a number that was used again', () {
+    // Guest 102 is `docker` now; the backup was made of whatever held the
+    // number before.
+    Future<_Room> open(WidgetTester tester, Map<String, Object?> backup) =>
+        _Room.open(
+          tester,
+          ServiceRoutes.proxmoxStore('nas', node: 'pve'),
+          before: (network) => network
+            ..on(
+              WorldIds.proxmox,
+              'GET',
+              '/api2/json/nodes/pve/storage/nas/content',
+              (request) => NetworkReply.json({
+                'data': [
+                  if (request.query['content'] == 'backup')
+                    {
+                      'volid':
+                          'nas:backup/vzdump-qemu-102-2024_03_02-02_00_08.'
+                          'vma.zst',
+                      'content': 'backup',
+                      'subtype': 'qemu',
+                      'format': 'vma.zst',
+                      'vmid': 102,
+                      'size': 4000000000,
+                      'ctime': 1709344808,
+                      ...backup,
+                    },
+                ],
+              }),
+            )
+            ..on(
+              WorldIds.proxmox,
+              'GET',
+              '/api2/json/nodes/pve/storage/nas/prunebackups',
+              (_) => NetworkReply.json({
+                'data': [
+                  {
+                    'volid':
+                        'nas:backup/vzdump-qemu-102-2024_03_02-02_00_08.'
+                        'vma.zst',
+                    'vmid': 102,
+                    'type': 'qemu',
+                    'ctime': 1709344808,
+                    'mark': 'remove',
+                  },
+                ],
+              }),
+            ),
+        );
+
+    testWidgets('is named by its notes, and restoring it over the guest of '
+        'now says they differ', (tester) async {
+      final room = await open(tester, const {'notes': 'old-mail'});
+      expect(find.text('docker'), findsNothing);
+      await room.tap(find.text('old-mail'));
+      await room.tap(find.text('Restore over docker'));
+      await room.tap(find.text('Restore').last);
+      expect(
+        find.textContaining(
+          'The notes of this backup say "old-mail", and VM 102 is docker now.',
+        ),
+        findsOneWidget,
+      );
+      expect(room.writes, isEmpty);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('and has no notes, so no name is claimed', (tester) async {
+      final room = await open(tester, const {});
+      expect(find.text('docker'), findsNothing);
+      await room.tap(find.text('VM 102'));
+      await room.tap(find.text('Restore over docker'));
+      await room.tap(find.text('Restore').last);
+      expect(
+        find.textContaining(
+          'This backup has no notes, so Cupola cannot tell whether it was '
+          'made of docker.',
+        ),
+        findsOneWidget,
+      );
+      expect(room.writes, isEmpty);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('is named the same way where room is made', (tester) async {
+      final room = await open(tester, const {'notes': 'old-mail'});
+      await room.tap(find.text('Make room'));
+      expect(find.text('old-mail'), findsOneWidget);
+      expect(find.text('docker'), findsNothing);
+      await room.close();
+    }, semanticsEnabled: false);
+  });
+
+  testWidgets('a backup whose notes name the guest of now asks nothing more', (
+    tester,
+  ) async {
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxStore('nas', node: 'pve'),
+    );
+    await room.tap(find.text('docker'));
+    await room.tap(find.text('Restore over docker'));
+    await room.tap(find.text('Restore').last);
+    expect(
+      find.textContaining('and the backup takes its place. Type docker'),
+      findsOneWidget,
+    );
+    await room.close();
+  }, semanticsEnabled: false);
+
+  group('a command inside a VM', () {
+    Future<_Room> run(
+      WidgetTester tester, {
+      NetworkReply Function(NetworkRequest)? exec,
+      NetworkReply Function(NetworkRequest)? status,
+    }) async {
+      final room = await _Room.open(
+        tester,
+        ServiceRoutes.proxmoxGuest(102),
+        before: (network) {
+          const agent = '/api2/json/nodes/pve/qemu/102/agent';
+          if (exec != null) {
+            network.on(WorldIds.proxmox, 'POST', '$agent/exec', exec);
+          }
+          if (status != null) {
+            network.on(WorldIds.proxmox, 'GET', '$agent/exec-status', status);
+          }
+        },
+      );
+      await room.tap(find.text('Inside the VM'));
+      await room.tap(find.text('Run a command'));
+      await tester.enterText(find.byType(TextField).last, 'reboot');
+      await room.tap(find.text('Run command'));
+      // Past every time limit a request has.
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      await room.settle();
+      return room;
+    }
+
+    testWidgets('that Proxmox did not answer for may have run, and is not '
+        'offered again', (tester) async {
+      final room = await run(tester, exec: (_) => const NetworkReply.hang());
+      expect(find.textContaining('did not run'), findsNothing);
+      expect(find.text('The command may have run'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(room.writes, hasLength(1));
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that the agent took too long over may have run too', (
+      tester,
+    ) async {
+      final room = await run(
+        tester,
+        exec: (_) => NetworkReply.json({
+          'data': null,
+          'message': "VM 102 qga command 'guest-exec' failed - got timeout\n",
+        }, status: 500),
+      );
+      expect(find.text('The command may have run'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that started is not said to have failed when its end is not '
+        'known', (tester) async {
+      final room = await run(tester, status: (_) => const NetworkReply.hang());
+      expect(find.textContaining('did not run'), findsNothing);
+      expect(find.text('The command started'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(room.writes, hasLength(1));
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that Proxmox refused did not run, and can be sent again', (
+      tester,
+    ) async {
+      final room = await run(
+        tester,
+        exec: (_) => NetworkReply.json({
+          'data': null,
+          'message': 'QEMU guest agent is not running\n',
+        }, status: 500),
+      );
+      expect(find.textContaining('The command did not run.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      await room.close();
+    }, semanticsEnabled: false);
+  });
+
   group('a firewall rule is named by its place in the list', () {
     const rules = '/cluster/firewall/rules';
 

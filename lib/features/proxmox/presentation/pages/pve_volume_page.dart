@@ -17,11 +17,11 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_words.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_storage_specs.dart';
-import 'package:cupola/features/proxmox/presentation/pages/pve_storage_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_collection_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_entries.dart';
 import 'package:cupola/features/proxmox/presentation/pve_gate.dart';
@@ -72,14 +72,15 @@ class PveVolumePage extends ConsumerWidget {
       if (vmid != null) 'vmid': '$vmid',
     };
     final deletion = pveDeleteVolume(_noun(volume.content));
-    // Over the guest it was made of, on the node where that one is.
+    // Over the guest that has its number now, on the node where that one is.
+    final doubt = guest == null ? null : pveRestoreDoubt(volume, guest);
     final over = kind != null && guest != null && guest.kind == kind
-        ? pveRestoreCommand(kind, over: true)
+        ? pveRestoreCommand(kind, over: true, doubted: doubt != null)
         : null;
     final anew = kind == null ? null : pveRestoreCommand(kind, over: false);
 
     return PvePushedPage(
-      title: pveVolumeTitle(volume, reading),
+      title: pveVolumeTitle(volume),
       summary: Text(
         [
           pveCapital(_noun(volume.content)),
@@ -107,8 +108,11 @@ class PveVolumePage extends ConsumerWidget {
             ),
             if (volume.format != null)
               PveFact('Format', volume.format, machine: true),
-            if (vmid != null)
-              PveFact('Guest', guest?.name ?? '${kind?.short ?? 'ID'} $vmid'),
+            if (isBackup) ...[
+              if (vmid != null) PveFact('Made of', volume.guestLabel),
+              if (guest != null) PveFact('${guest.ref.label} now', guest.name),
+            ] else if (vmid != null)
+              PveFact('Guest', guest?.name ?? 'ID $vmid'),
             if (isBackup) ...[
               if (volume.verified ?? false) const PveFact('Checked', 'Whole'),
               PveFact('Encrypted', volume.encrypted ? 'Yes' : 'No'),
@@ -143,7 +147,7 @@ class PveVolumePage extends ConsumerWidget {
                   context,
                   ref,
                   over,
-                  scope: {...scope, 'node': guest.ref.node},
+                  scope: {...scope, 'node': guest.ref.node, 'doubt': ?doubt},
                   name: guest.name,
                 ),
               ),

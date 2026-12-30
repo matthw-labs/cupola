@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/generated/design_tokens.g.dart';
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/features/media/domain/media_reading.dart';
 import 'package:cupola/features/media/domain/media_copies.dart';
@@ -61,6 +62,25 @@ List<ServiceQueueItem> mediaPageTitleDownloads(
             when held.contains((item.service, item.instanceId, id)))
           item,
   ];
+}
+
+/// Which of [downloads], all of the copy whose panel leads, is the one the
+/// panel is about: the row of [record], by the client's id or by the queue's.
+/// Without a record, the only one there is; null when nothing tells them apart.
+ServiceQueueItem? mediaPanelDownload(
+  List<ServiceQueueItem> downloads,
+  Map<String, dynamic>? record,
+) {
+  if (record == null) return downloads.length == 1 ? downloads.single : null;
+  String? key(Object? id) => stringOrNull(id)?.trim().toLowerCase();
+  final transfer = key(record['downloadId']);
+  return downloads
+      .where(
+        (item) => transfer != null && item.downloadId != null
+            ? key(item.downloadId) == transfer
+            : item.id == '${record['id']}',
+      )
+      .firstOrNull;
 }
 
 /// The title's downloads under its lead: each one a Home download row, three

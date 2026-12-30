@@ -6,9 +6,12 @@ import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/capability/connection_capability.dart';
 import 'package:cupola/core/field_border.dart';
 import 'package:cupola/core/theme.dart';
+import 'package:cupola/core/utils/service_action.dart';
+import 'package:cupola/core/utils/snack_bar_helper.dart';
 import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/core/widgets/page_title.dart';
 import 'package:cupola/features/npm/domain/models/npm_models.dart';
+import 'package:cupola/features/npm/domain/npm_save_verdict.dart';
 import 'package:cupola/features/npm/presentation/npm_actions.dart';
 import 'package:cupola/features/npm/presentation/npm_capability.dart';
 import 'package:cupola/features/npm/presentation/npm_provider.dart';
@@ -109,8 +112,9 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
 
   bool _busy = false;
 
-  /// nginx's own verdict on the last save, empty until there has been one.
-  String _nginxError = '';
+  /// What nginx said when it refused the last save, empty when it gave no
+  /// reason. Null while it has refused none.
+  String? _refusal;
 
   @override
   void initState() {
@@ -161,12 +165,14 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
 
     setState(() {
       _busy = true;
-      _nginxError = '';
+      _refusal = null;
     });
 
     // Save and reload are one call; there is no separate reload endpoint and
-    // no dry run, so the toast can only report that the write was accepted.
-    // Whether nginx *loaded* it is the re-read below.
+    // no dry run. A refused configuration is not a failed request: NPM stores
+    // the block and answers 200, then nginx declines to load it. The host read
+    // again is the only place that shows, so nothing is said before it.
+    final say = outcomeSayer(context);
     NpmProxyHost? after;
     final ok = await runNpmAction(
       context,
@@ -178,20 +184,37 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
           _controller.text,
         );
       },
-      successMessage: 'Saved\u00A0· nginx reloaded',
       failureMessage: 'Could not save the advanced config',
       invalidate: [npmProxyHostsProvider],
     );
 
+    final verdict = ok ? NpmSaveVerdict.of(after) : null;
+    if (verdict != null) {
+      say(
+        (at) => switch (verdict) {
+          NpmSaveVerdict.loaded => SnackBarHelper.success(
+            at,
+            'Saved\u00A0· nginx reloaded',
+          ),
+          NpmSaveVerdict.refused => SnackBarHelper.info(
+            at,
+            'Saved, and nginx refused it',
+          ),
+          NpmSaveVerdict.hostOff => SnackBarHelper.info(
+            at,
+            'Saved. nginx reads it once the host is enabled.',
+          ),
+          NpmSaveVerdict.unknown => SnackBarHelper.info(
+            at,
+            'Saved. Could not check whether nginx took it.',
+          ),
+        },
+      );
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
-      // A refused configuration is not a failed request: NPM stored the block
-      // and answered 200, then nginx declined to load it. The only place that
-      // shows is `meta.nginx_err` on the re-read.
-      _nginxError = ok && after != null && !after!.configLoaded
-          ? after!.errorText
-          : '';
+      _refusal = verdict == NpmSaveVerdict.refused ? after!.errorText : null;
     });
   }
 
@@ -259,12 +282,9 @@ class _AdvancedEditorState extends ConsumerState<_AdvancedEditor> {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        if (_nginxError.isNotEmpty) ...[
+        if (_refusal case final refusal?) ...[
           const SizedBox(height: AppSpacing.l),
-          _NginxVerdict(
-            message: _nginxError,
-            domain: widget.host.primaryDomain,
-          ),
+          _NginxVerdict(message: refusal, domain: widget.host.primaryDomain),
         ],
         const SizedBox(height: AppSpacing.gutter),
         Row(
@@ -354,11 +374,13 @@ class _NginxVerdict extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: AppSpacing.m),
-              SelectableText(
-                message,
-                style: theme.textTheme.bodySmall!.mono.copyWith(color: tone),
-              ),
+              if (message.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.m),
+                SelectableText(
+                  message,
+                  style: theme.textTheme.bodySmall!.mono.copyWith(color: tone),
+                ),
+              ],
             ],
           ),
         ),

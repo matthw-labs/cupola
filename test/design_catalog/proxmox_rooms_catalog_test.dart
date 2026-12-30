@@ -1,24 +1,33 @@
 @Tags(['catalog'])
 library;
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cupola/core/widgets/app_dialog.dart';
+import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_reports.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_screen_page.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_terminal_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_agent_pages.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_guest_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_hardware_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_node_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_storage_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_volume_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_allowance_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_collection_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_form_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
+import 'package:cupola/features/proxmox/presentation/pve_runner.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_overview_screen.dart';
@@ -108,6 +117,122 @@ const _docker = PveGuest(
   name: 'docker',
   state: PveGuestState.running,
 );
+
+/// A backup of number 102, which `docker` has now: what [notes] say of it.
+Map<String, Object?> _backup(int day, {String? notes}) => {
+  'volid': 'nas:backup/vzdump-qemu-102-2024_03_0$day-02_00_08.vma.zst',
+  'content': 'backup',
+  'subtype': 'qemu',
+  'format': 'vma.zst',
+  'vmid': 102,
+  'size': 4000000000,
+  'ctime': 1709344808 - 86400 * day,
+  'notes': ?notes,
+};
+
+/// The question before a backup is restored over `docker`, open.
+class _RestoreOver extends StatefulWidget {
+  const _RestoreOver({this.notes});
+
+  final String? notes;
+
+  @override
+  State<_RestoreOver> createState() => _RestoreOverState();
+}
+
+class _RestoreOverState extends State<_RestoreOver> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final doubt = pveRestoreDoubt(
+        PveVolume.fromJson(_backup(2, notes: widget.notes))!,
+        _docker,
+      );
+      final command = pveRestoreCommand(
+        PveGuestKind.vm,
+        over: true,
+        doubted: doubt != null,
+      );
+      final warning = pveWords(command.warning!, {
+        'vmid': '102',
+        'doubt': ?doubt,
+      });
+      showAppTypedConfirmDialog(
+        context,
+        useRootNavigator: false,
+        title: 'Restore?',
+        message: '$warning Type docker to go on.',
+        phrase: 'docker',
+        confirmLabel: 'Restore',
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Theme.of(context).colorScheme.surface);
+}
+
+/// A Proxmox that takes a command as process 4242, unless [taken] is false,
+/// and is silent from then on.
+class _SilentPve implements PveClient {
+  const _SilentPve({required this.taken});
+
+  final bool taken;
+
+  static final _silence = DioException(
+    requestOptions: RequestOptions(),
+    type: DioExceptionType.receiveTimeout,
+  );
+
+  @override
+  Future<Object?> post(
+    String path, [
+    Map<String, Object?> body = const {},
+    Duration? receiveTimeout,
+  ]) async => taken ? const {'pid': 4242} : throw _silence;
+
+  @override
+  Future<Object?> read(
+    String path, {
+    Map<String, Object?> query = const {},
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
+  }) async => throw _silence;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+CatalogScene _commandScene(String id, String caption, {required bool taken}) =>
+    CatalogScene(
+      caption,
+      (_) => _Room(
+        const PveAgentCommandPage(guest: _docker),
+        overrides: [
+          pveClientProvider.overrideWithValue(_SilentPve(taken: taken)),
+          pveAccessProvider.overrideWithValue(
+            const PveAccess(control: PveControl.full),
+          ),
+        ],
+      ),
+      width: 390,
+      height: 560,
+      id: id,
+      act: (tester, scene) async {
+        await tester.enterText(
+          find.descendant(of: scene, matching: find.byType(TextField)),
+          'systemctl restart nginx',
+        );
+        await tester.pump();
+        await tester.tap(
+          find.descendant(of: scene, matching: find.text('Run command')),
+        );
+        await _wait(tester);
+      },
+    );
 
 Future<void> _wait(WidgetTester tester) async {
   for (var i = 0; i < 20; i++) {
@@ -247,6 +372,69 @@ void main() {
         width: 390,
         height: 640,
         id: 'replication-failed',
+      ),
+      CatalogScene(
+        'A storage whose number 102 was used again · each backup by its '
+        'notes, or by its number when it has none, never by the guest of now',
+        (_) => _Room(
+          const PveStoragePage(storage: 'nas', node: 'pve'),
+          overrides: [
+            pveReadProvider(
+              const PveQuery('/nodes/pve/storage/nas/content', {
+                'content': 'backup',
+              }),
+            ).overrideWith(
+              (_) => [
+                _backup(1, notes: 'docker'),
+                _backup(2, notes: 'old-mail'),
+                _backup(3),
+              ],
+            ),
+          ],
+        ),
+        width: 390,
+        height: 760,
+        id: 'backups-of-a-reused-number',
+      ),
+      CatalogScene(
+        'A backup whose notes name another guest · what it was made of, and '
+        'who has that number now',
+        (_) => _Room(
+          PveVolumePage(
+            node: 'pve',
+            volume: PveVolume.fromJson(_backup(2, notes: 'old-mail'))!,
+          ),
+        ),
+        width: 390,
+        height: 860,
+        id: 'backup-of-another-guest',
+      ),
+      CatalogScene(
+        'Restoring it over the guest of now · the question says the two differ',
+        (_) => const _Room(_RestoreOver(notes: 'old-mail')),
+        width: 390,
+        height: 480,
+        id: 'restore-over-another-guest',
+      ),
+      CatalogScene(
+        'Restoring one with no notes · the question says that Cupola cannot '
+        'tell',
+        (_) => const _Room(_RestoreOver()),
+        width: 390,
+        height: 480,
+        id: 'restore-over-unnamed',
+      ),
+      _commandScene(
+        'command-unanswered',
+        'A command nobody answered for · it may have run, so it is not '
+            'offered again',
+        taken: false,
+      ),
+      _commandScene(
+        'command-unfollowed',
+        'A command that started and was lost sight of · its process, and no '
+            'Retry',
+        taken: true,
       ),
       CatalogScene(
         'A container\'s console',

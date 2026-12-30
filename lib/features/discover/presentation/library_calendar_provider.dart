@@ -264,17 +264,14 @@ final requesterCalendarProvider = FutureProvider.autoDispose<LibraryCalendar>((
   }
   final service = ref.watch(seerrServiceForProvider(seerr.id));
   final region = ref.watch(regionProvider);
-  final me = ref.watch(seerrAccountUserIdProvider(seerr.id));
+  final saved = ref.watch(seerrAccountUserIdProvider(seerr.id));
   final numbering = await ref.watch(seerrNumberingProvider.future);
   final requests = await ref.watch(activeRequestsForProvider(seerr.id).future);
+  // Without her id nothing tells hers from the household's, and an account
+  // saved without one reads 0: Seerr says who she is, or the calendar fails.
+  final me = saved != null && saved > 0 ? saved : await service.getOwnUserId();
   final now = ref.read(calendarClockProvider)();
-  final mine = [
-    for (final request in requests)
-      if ((me == null || request.requestedBy?.id == me) &&
-          (request.status == RequestStatus.pendingApproval ||
-              request.status == RequestStatus.approved))
-        request,
-  ];
+  final mine = requestsOnTheirWayOf(me, requests);
 
   Future<List<CalendarEvent>> eventsOf(SeerrRequest request) async {
     final tmdb = request.media?.tmdbId;

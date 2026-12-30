@@ -31,6 +31,20 @@ final _record = <String, dynamic>{
   'downloadClient': 'qBittorrent',
   'size': 2400000000,
   'sizeleft': 1200000000,
+  'status': 'warning',
+  'trackedDownloadState': 'downloading',
+  'errorMessage': 'The download is stalled with no connections',
+};
+
+/// Another download of the same movie, moving, that the queue lists first.
+final _healthy = <String, dynamic>{
+  'id': 8,
+  'title': 'Big.Buck.Bunny.2008.2160p.WEB-DL',
+  'downloadClient': 'SABnzbd',
+  'size': 8000000000,
+  'sizeleft': 2000000000,
+  'status': 'downloading',
+  'trackedDownloadState': 'downloading',
 };
 
 const _stalled = MediaStatusInfo(
@@ -42,12 +56,14 @@ const _stalled = MediaStatusInfo(
 
 /// Records the queue writes that reach one Radarr.
 class _RecordingRadarr extends FakeRadarrService {
+  _RecordingRadarr([this.queue]);
+
+  final List<Map<String, dynamic>>? queue;
   final List<int> removed = [];
 
   @override
-  Future<List<Map<String, dynamic>>> getMovieQueue(int movieId) async => [
-    _record,
-  ];
+  Future<List<Map<String, dynamic>>> getMovieQueue(int movieId) async =>
+      queue ?? [_record];
 
   @override
   Future<DateTime?> searchingSince(int movieId) async => null;
@@ -144,4 +160,26 @@ void main() {
     expect(other.removed, [9]);
     expect(lens.removed, isEmpty);
   });
+
+  for (final (action, confirm) in [
+    ('Try another download', 'Try another download'),
+    ('Remove download', 'Remove and delete files'),
+  ]) {
+    testWidgets('$action acts on the stuck download the panel describes, not '
+        'on the first of the queue', (tester) async {
+      final lens = _RecordingRadarr();
+      final other = _RecordingRadarr([_healthy, _record]);
+      final container = await _container(lens: lens, other: other);
+
+      await _pump(tester, container);
+      expect(find.textContaining('Stuck at'), findsOneWidget);
+      expect(find.text('Radarr\u00A0· qBittorrent'), findsOneWidget);
+      await tester.tap(find.text(action).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, confirm).last);
+      await tester.pumpAndSettle();
+
+      expect(other.removed, [9]);
+    });
+  }
 }

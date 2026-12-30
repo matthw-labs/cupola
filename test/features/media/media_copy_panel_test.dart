@@ -25,6 +25,62 @@ MediaCopyPanel _panel(
 );
 
 void main() {
+  group('which download the panel is about', () {
+    Map<String, dynamic> download(int id, String status, {String? error}) => {
+      'id': id,
+      'status': status,
+      'trackedDownloadState': 'downloading',
+      'size': 100,
+      'sizeleft': 100 - id,
+      'errorMessage': ?error,
+    };
+    const copy = MediaStatusInfo(
+      availability: MediaAvailability.missing,
+      pipeline: MediaPipeline.stalled,
+      progress: 0.5,
+    );
+
+    test('the gravest, wherever the queue lists it, with its own state', () {
+      final moving = download(80, 'downloading');
+      final stuck = download(20, 'warning', error: 'stalled');
+      for (final queue in [
+        [moving, stuck],
+        [stuck, moving],
+      ]) {
+        final (:record, :status) = mediaCopyDownload(queue, copy);
+        expect(record?['id'], 20);
+        expect(status.pipeline, MediaPipeline.stalled);
+        expect(status.progress, closeTo(0.2, 0.001));
+        expect(status.availability, MediaAvailability.missing);
+      }
+    });
+
+    test('of two as grave the first, and not the mean of both', () {
+      final (:record, :status) = mediaCopyDownload([
+        download(20, 'warning', error: 'stalled'),
+        download(80, 'warning', error: 'stalled'),
+      ], copy);
+      expect(record?['id'], 20);
+      expect(status.progress, closeTo(0.2, 0.001));
+    });
+
+    test('one that has recovered since is not called stuck', () {
+      final (:record, :status) = mediaCopyDownload([
+        download(20, 'downloading'),
+      ], copy);
+      expect(record?['id'], 20);
+      expect(status.pipeline, MediaPipeline.downloading);
+    });
+
+    test('none read yet, or one already imported: the copy\'s own state', () {
+      expect(mediaCopyDownload(const [], copy), (record: null, status: copy));
+      final (:record, status: _) = mediaCopyDownload([
+        {'id': 1, 'trackedDownloadState': 'imported'},
+      ], copy);
+      expect(record, isNull);
+    });
+  });
+
   test('stuck: the fault, who has it, the release, and the remedy', () {
     final panel = _panel(
       const MediaStatusInfo(

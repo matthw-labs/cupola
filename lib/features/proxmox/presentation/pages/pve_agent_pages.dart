@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupola/core/app_spacing.dart';
 import 'package:cupola/core/platform/secure_screen.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
+import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/proxmox/data/pve_client.dart';
+import 'package:cupola/features/proxmox/data/pve_command_fate.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
@@ -18,6 +20,8 @@ import 'package:cupola/features/proxmox/presentation/pve_gate.dart';
 import 'package:cupola/features/proxmox/presentation/pve_guest_commands.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
 import 'package:cupola/features/proxmox/presentation/widgets/pve_page_parts.dart';
+import 'package:cupola/features/settings/domain/connection_presentation.dart';
+import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// What the guest agent of a VM says and can do.
 class PveAgentPage extends StatelessWidget {
@@ -81,6 +85,7 @@ class _AskPage extends ConsumerStatefulWidget {
     required this.hold,
     required this.ask,
     required this.consequence,
+    this.unsure,
   });
 
   final String title;
@@ -100,6 +105,11 @@ class _AskPage extends ConsumerStatefulWidget {
 
   /// What is missing when it fails: `the command was not run`.
   final String consequence;
+
+  /// What to do before asking again, when it may have been carried out
+  /// already: `Check in the VM before you run it again.` Null for a question
+  /// that changes nothing, which can always be asked again.
+  final String? unsure;
 
   @override
   ConsumerState<_AskPage> createState() => _AskPageState();
@@ -142,6 +152,41 @@ class _AskPageState extends ConsumerState<_AskPage> {
     });
   }
 
+  /// A command that may have run is never offered again as if it had not.
+  Widget _failed(Object failure) {
+    final unsure = widget.unsure;
+    final fate = unsure == null
+        ? PveCommandFate.notRun
+        : pveCommandFate(failure);
+    final cause = failure is PveCommandUnfollowed ? failure.cause : failure;
+    final said = describeFailureOf(ServiceKey.proxmox, cause).headline;
+    return switch (fate) {
+      PveCommandFate.notRun => PveFailure(
+        error: failure,
+        consequence: widget.consequence,
+        onRetry: _ask,
+      ),
+      PveCommandFate.unknown => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.l),
+        child: NoticeLine(
+          tone: StatusTone.warning,
+          title: 'The command may have run',
+          sentence: '$said. $unsure',
+        ),
+      ),
+      PveCommandFate.started => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.l),
+        child: NoticeLine(
+          tone: StatusTone.warning,
+          title: 'The command started',
+          sentence:
+              '$said, so how it ended is not known. It is process '
+              '${(failure as PveCommandUnfollowed).pid} in the VM.',
+        ),
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final hold = widget.hold(ref.watch(pveAccessProvider));
@@ -178,12 +223,7 @@ class _AskPageState extends ConsumerState<_AskPage> {
             const SizedBox(height: AppSpacing.l),
             const LinearProgressIndicator(),
           ],
-          if (_failure != null)
-            PveFailure(
-              error: _failure,
-              consequence: widget.consequence,
-              onRetry: _ask,
-            ),
+          if (_failure case final failure?) _failed(failure),
           if (_answer case (final text, final ending)) ...[
             PveHeading(
               _asked!,
@@ -233,6 +273,7 @@ class PveAgentCommandPage extends StatelessWidget {
     hint: 'systemctl status nginx',
     button: 'Run command',
     consequence: 'the command did not run',
+    unsure: 'Check in the VM before you run it again.',
     hold: (access) => pveHoldFor(
       access,
       verb: 'POST',
@@ -249,12 +290,17 @@ class PveAgentCommandPage extends StatelessWidget {
       if (pid == null) return ('', 'It started, and its output is not known');
       final until = DateTime.now().add(_patience);
       while (DateTime.now().isBefore(until)) {
-        final now = mapOrNull(
-          await client.read(
-            '${guest.ref.path}/agent/exec-status',
-            query: {'pid': pid},
-          ),
-        );
+        final Map<String, dynamic>? now;
+        try {
+          now = mapOrNull(
+            await client.read(
+              '${guest.ref.path}/agent/exec-status',
+              query: {'pid': pid},
+            ),
+          );
+        } on Exception catch (error) {
+          throw PveCommandUnfollowed(pid, error);
+        }
         if (now != null && pveOn(now['exited'])) {
           final code = intOrNull(now['exitcode']);
           return (
@@ -376,6 +422,7 @@ class PveMonitorPage extends StatelessWidget {
     hint: 'info block',
     button: 'Send command',
     consequence: 'the command was not sent',
+    unsure: 'Check the machine before you send it again.',
     hold: (access) => pveHoldFor(
       access,
       verb: 'POST',
