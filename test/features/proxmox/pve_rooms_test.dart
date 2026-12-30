@@ -403,6 +403,88 @@ void main() {
     await room.close();
   }, semanticsEnabled: false);
 
+  group('a command inside a VM', () {
+    Future<_Room> run(
+      WidgetTester tester, {
+      NetworkReply Function(NetworkRequest)? exec,
+      NetworkReply Function(NetworkRequest)? status,
+    }) async {
+      final room = await _Room.open(
+        tester,
+        ServiceRoutes.proxmoxGuest(102),
+        before: (network) {
+          const agent = '/api2/json/nodes/pve/qemu/102/agent';
+          if (exec != null) {
+            network.on(WorldIds.proxmox, 'POST', '$agent/exec', exec);
+          }
+          if (status != null) {
+            network.on(WorldIds.proxmox, 'GET', '$agent/exec-status', status);
+          }
+        },
+      );
+      await room.tap(find.text('Inside the VM'));
+      await room.tap(find.text('Run a command'));
+      await tester.enterText(find.byType(TextField).last, 'reboot');
+      await room.tap(find.text('Run command'));
+      // Past every time limit a request has.
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      await room.settle();
+      return room;
+    }
+
+    testWidgets('that Proxmox did not answer for may have run, and is not '
+        'offered again', (tester) async {
+      final room = await run(tester, exec: (_) => const NetworkReply.hang());
+      expect(find.textContaining('did not run'), findsNothing);
+      expect(find.text('The command may have run'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(room.writes, hasLength(1));
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that the agent took too long over may have run too', (
+      tester,
+    ) async {
+      final room = await run(
+        tester,
+        exec: (_) => NetworkReply.json({
+          'data': null,
+          'message': "VM 102 qga command 'guest-exec' failed - got timeout\n",
+        }, status: 500),
+      );
+      expect(find.text('The command may have run'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that started is not said to have failed when its end is not '
+        'known', (tester) async {
+      final room = await run(tester, status: (_) => const NetworkReply.hang());
+      expect(find.textContaining('did not run'), findsNothing);
+      expect(find.text('The command started'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(room.writes, hasLength(1));
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('that Proxmox refused did not run, and can be sent again', (
+      tester,
+    ) async {
+      final room = await run(
+        tester,
+        exec: (_) => NetworkReply.json({
+          'data': null,
+          'message': 'QEMU guest agent is not running\n',
+        }, status: 500),
+      );
+      expect(find.textContaining('The command did not run.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+      await room.close();
+    }, semanticsEnabled: false);
+  });
+
   group('a firewall rule is named by its place in the list', () {
     const rules = '/cluster/firewall/rules';
 

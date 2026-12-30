@@ -1,12 +1,14 @@
 @Tags(['catalog'])
 library;
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cupola/core/widgets/app_dialog.dart';
+import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
@@ -15,6 +17,7 @@ import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_reports.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_screen_page.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_terminal_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_agent_pages.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_guest_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_hardware_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_node_page.dart';
@@ -171,6 +174,65 @@ class _RestoreOverState extends State<_RestoreOver> {
   Widget build(BuildContext context) =>
       ColoredBox(color: Theme.of(context).colorScheme.surface);
 }
+
+/// A Proxmox that takes a command as process 4242, unless [taken] is false,
+/// and is silent from then on.
+class _SilentPve implements PveClient {
+  const _SilentPve({required this.taken});
+
+  final bool taken;
+
+  static final _silence = DioException(
+    requestOptions: RequestOptions(),
+    type: DioExceptionType.receiveTimeout,
+  );
+
+  @override
+  Future<Object?> post(
+    String path, [
+    Map<String, Object?> body = const {},
+    Duration? receiveTimeout,
+  ]) async => taken ? const {'pid': 4242} : throw _silence;
+
+  @override
+  Future<Object?> read(
+    String path, {
+    Map<String, Object?> query = const {},
+    Duration? receiveTimeout,
+    CancelToken? cancelToken,
+  }) async => throw _silence;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+CatalogScene _commandScene(String id, String caption, {required bool taken}) =>
+    CatalogScene(
+      caption,
+      (_) => _Room(
+        const PveAgentCommandPage(guest: _docker),
+        overrides: [
+          pveClientProvider.overrideWithValue(_SilentPve(taken: taken)),
+          pveAccessProvider.overrideWithValue(
+            const PveAccess(control: PveControl.full),
+          ),
+        ],
+      ),
+      width: 390,
+      height: 560,
+      id: id,
+      act: (tester, scene) async {
+        await tester.enterText(
+          find.descendant(of: scene, matching: find.byType(TextField)),
+          'systemctl restart nginx',
+        );
+        await tester.pump();
+        await tester.tap(
+          find.descendant(of: scene, matching: find.text('Run command')),
+        );
+        await _wait(tester);
+      },
+    );
 
 Future<void> _wait(WidgetTester tester) async {
   for (var i = 0; i < 20; i++) {
@@ -361,6 +423,18 @@ void main() {
         width: 390,
         height: 480,
         id: 'restore-over-unnamed',
+      ),
+      _commandScene(
+        'command-unanswered',
+        'A command nobody answered for · it may have run, so it is not '
+            'offered again',
+        taken: false,
+      ),
+      _commandScene(
+        'command-unfollowed',
+        'A command that started and was lost sight of · its process, and no '
+            'Retry',
+        taken: true,
       ),
       CatalogScene(
         'A container\'s console',

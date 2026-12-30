@@ -16,6 +16,7 @@ Rendered from `lib/features/proxmox/presentation/` (`rooms/` for the tabs, `page
 - **What only root can do** is drawn all the same, dimmed or on a page of its own, with the command to run in the node's shell. Proxmox gives these to no token, so a control for them would only fail.
 - **A question before anything that is lost.** Stopping and resetting a guest ask. Deleting a guest or a storage's contents, rolling back to a snapshot, initializing a disk and anything that can cut the way back to a node (its network, its power) take the name typed. A backup that also deletes older ones says so and needs `Full control`.
 - **A backup is named by what it says of itself**: the first line of its notes, or `VM 102` when it has none, never the guest that has that number now, since Proxmox gives the number of a deleted guest to the next one. Notes that are not that guest's name keep the number on the line. Its page says both, `Made of` and `VM 102 now`, and `Restore over docker` says first that the notes name another guest, or that without notes Cupola cannot tell (`domain/pve_backup_origin.dart`).
+- **A command inside a VM** (and one for the QEMU monitor) offers `Retry` only when it certainly did not run. Sent and not answered, it reads `The command may have run`; taken on and then lost sight of, `The command started`, with its process. Both amber, neither offered again (`data/pve_command_fate.dart`).
 - **Consoles.** A container and a node open on text, a VM on its screen. Both need `Full control`. They are drawn in the dark on either theme, stay out of the system's picture of the app, and end with the page: nothing of them is kept. The row of keys holds what a phone's keyboard does not have, and a held `Ctrl` or `Alt` goes with the next key.
 - An open room reads again every 10 seconds, an open guest every 5 and a running task every 2.
 
@@ -33,6 +34,7 @@ Each sheet is drawn in the dark and the light room, on a phone.
 - What Cupola may do, at `Everyday commands`.
 - A replication that failed, with its log one line away.
 - A storage whose number 102 was used again, the page of such a backup, and the question before it is restored, with other notes and with none.
+- A command nobody answered for, and one that started and was lost sight of.
 - A node; a container's console; a VM's screen.
 - Text at 200%: a guest's line wraps and its command keeps its place.
 
