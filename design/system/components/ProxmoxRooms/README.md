@@ -15,6 +15,7 @@ Rendered from `lib/features/proxmox/presentation/` (`rooms/` for the tabs, `page
 - **Forms** show a setting by its name and keep Proxmox's own key under it where the two differ. Only what changed is sent. Before that, a sheet lists each change with the old value struck and the new beside it, and says what it does beyond the setting (`It starts by itself the next time.`). Its button counts them: `Apply 2 changes`.
 - **What only root can do** is drawn all the same, dimmed or on a page of its own, with the command to run in the node's shell. Proxmox gives these to no token, so a control for them would only fail.
 - **A question before anything that is lost.** Stopping and resetting a guest ask. Deleting a guest or a storage's contents, rolling back to a snapshot, initializing a disk and anything that can cut the way back to a node (its network, its power) take the name typed. A backup that also deletes older ones says so and needs `Full control`.
+- **A backup is named by what it says of itself**: the first line of its notes, or `VM 102` when it has none, never the guest that has that number now, since Proxmox gives the number of a deleted guest to the next one. Notes that are not that guest's name keep the number on the line. Its page says both, `Made of` and `VM 102 now`, and `Restore over docker` says first that the notes name another guest, or that without notes Cupola cannot tell (`domain/pve_backup_origin.dart`).
 - **Consoles.** A container and a node open on text, a VM on its screen. Both need `Full control`. They are drawn in the dark on either theme, stay out of the system's picture of the app, and end with the page: nothing of them is kept. The row of keys holds what a phone's keyboard does not have, and a held `Ctrl` or `Alt` goes with the next key.
 - An open room reads again every 10 seconds, an open guest every 5 and a running task every 2.
 
@@ -31,6 +32,7 @@ Each sheet is drawn in the dark and the light room, on a phone.
 - Hardware, and the sheet of what is about to change.
 - What Cupola may do, at `Everyday commands`.
 - A replication that failed, with its log one line away.
+- A storage whose number 102 was used again, the page of such a backup, and the question before it is restored, with other notes and with none.
 - A node; a container's console; a VM's screen.
 - Text at 200%: a guest's line wraps and its command keeps its place.
 
@@ -40,5 +42,6 @@ Each sheet is drawn in the dark and the light room, on a phone.
 - Do name the privilege a control needs beside its route, so that the lock can say what is missing.
 - Don't send a new kind of write without asking which level it belongs to. A route that nobody listed needs `Full control`.
 - Don't say `done` on the answer of the server alone where a task follows.
+- Don't name a backup after the guest that has its number now.
 - Don't put a token, a ticket or a console's text in a log, an error or a report.
 - Don't draw Proxmox's logo. The room wears Cupola's own glyph.

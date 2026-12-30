@@ -293,6 +293,116 @@ void main() {
     await room.close();
   });
 
+  group('a backup of a number that was used again', () {
+    // Guest 102 is `docker` now; the backup was made of whatever held the
+    // number before.
+    Future<_Room> open(WidgetTester tester, Map<String, Object?> backup) =>
+        _Room.open(
+          tester,
+          ServiceRoutes.proxmoxStore('nas', node: 'pve'),
+          before: (network) => network
+            ..on(
+              WorldIds.proxmox,
+              'GET',
+              '/api2/json/nodes/pve/storage/nas/content',
+              (request) => NetworkReply.json({
+                'data': [
+                  if (request.query['content'] == 'backup')
+                    {
+                      'volid':
+                          'nas:backup/vzdump-qemu-102-2024_03_02-02_00_08.'
+                          'vma.zst',
+                      'content': 'backup',
+                      'subtype': 'qemu',
+                      'format': 'vma.zst',
+                      'vmid': 102,
+                      'size': 4000000000,
+                      'ctime': 1709344808,
+                      ...backup,
+                    },
+                ],
+              }),
+            )
+            ..on(
+              WorldIds.proxmox,
+              'GET',
+              '/api2/json/nodes/pve/storage/nas/prunebackups',
+              (_) => NetworkReply.json({
+                'data': [
+                  {
+                    'volid':
+                        'nas:backup/vzdump-qemu-102-2024_03_02-02_00_08.'
+                        'vma.zst',
+                    'vmid': 102,
+                    'type': 'qemu',
+                    'ctime': 1709344808,
+                    'mark': 'remove',
+                  },
+                ],
+              }),
+            ),
+        );
+
+    testWidgets('is named by its notes, and restoring it over the guest of '
+        'now says they differ', (tester) async {
+      final room = await open(tester, const {'notes': 'old-mail'});
+      expect(find.text('docker'), findsNothing);
+      await room.tap(find.text('old-mail'));
+      await room.tap(find.text('Restore over docker'));
+      await room.tap(find.text('Restore').last);
+      expect(
+        find.textContaining(
+          'The notes of this backup say "old-mail", and VM 102 is docker now.',
+        ),
+        findsOneWidget,
+      );
+      expect(room.writes, isEmpty);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('and has no notes, so no name is claimed', (tester) async {
+      final room = await open(tester, const {});
+      expect(find.text('docker'), findsNothing);
+      await room.tap(find.text('VM 102'));
+      await room.tap(find.text('Restore over docker'));
+      await room.tap(find.text('Restore').last);
+      expect(
+        find.textContaining(
+          'This backup has no notes, so Cupola cannot tell whether it was '
+          'made of docker.',
+        ),
+        findsOneWidget,
+      );
+      expect(room.writes, isEmpty);
+      await room.close();
+    }, semanticsEnabled: false);
+
+    testWidgets('is named the same way where room is made', (tester) async {
+      final room = await open(tester, const {'notes': 'old-mail'});
+      await room.tap(find.text('Make room'));
+      expect(find.text('old-mail'), findsOneWidget);
+      expect(find.text('docker'), findsNothing);
+      await room.close();
+    }, semanticsEnabled: false);
+  });
+
+  testWidgets('a backup whose notes name the guest of now asks nothing more', (
+    tester,
+  ) async {
+    final room = await _Room.open(
+      tester,
+      ServiceRoutes.proxmoxStore('nas', node: 'pve'),
+    );
+    await room.tap(find.text('docker'));
+    await room.tap(find.text('Restore over docker'));
+    await room.tap(find.text('Restore').last);
+    expect(
+      find.textContaining('and the backup takes its place. Type docker'),
+      findsOneWidget,
+    );
+    await room.close();
+  }, semanticsEnabled: false);
+
   group('a firewall rule is named by its place in the list', () {
     const rules = '/cluster/firewall/rules';
 

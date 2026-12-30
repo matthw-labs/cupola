@@ -18,6 +18,7 @@ import 'package:cupola/core/widgets/widgets.dart';
 import 'package:cupola/features/proxmox/data/pve_client.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_words.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_storage_specs.dart';
@@ -244,8 +245,8 @@ class PveVolumeRows extends ConsumerWidget {
               for (final volume in shown)
                 PveLine(
                   key: ValueKey(volume.volid),
-                  title: pveVolumeTitle(volume, reading),
-                  detail: pveVolumeDetail(volume),
+                  title: pveVolumeTitle(volume),
+                  detail: pveVolumeDetail(volume, reading),
                   tone: volume.verified == false ? StatusTone.warning : null,
                   state: volume.verified == false
                       ? 'Damaged'
@@ -266,19 +267,12 @@ class PveVolumeRows extends ConsumerWidget {
   }
 }
 
-/// A backup is named after its guest; anything else after its file.
-String pveVolumeTitle(PveVolume volume, PveReading? reading) {
-  if (volume.content != 'backup') return volume.fileName;
-  final vmid = volume.vmid;
-  if (vmid == null) return volume.fileName;
-  return reading?.guest(vmid)?.name ??
-      // Its notes hold the name it had, unless somebody changed them.
-      (volume.notes?.split('\n').first.trim().isNotEmpty ?? false
-          ? volume.notes!.split('\n').first.trim()
-          : '${volume.guestKind?.short ?? 'Guest'} $vmid');
-}
-
-String pveVolumeDetail(PveVolume volume) => [
+String pveVolumeDetail(PveVolume volume, PveReading? reading) => [
+  // Notes that are not the name of the guest say nothing of which it was.
+  if (volume.content == 'backup' &&
+      pveBackupOrigin(volume, reading?.guest(volume.vmid ?? 0)) ==
+          PveBackupOrigin.other)
+    ?volume.guestLabel,
   if (volume.createdAt case final at? when volume.content == 'backup')
     formatRelativeDateTime(at),
   if (volume.vmid case final vmid? when volume.content != 'backup')
@@ -461,7 +455,14 @@ class PvePrunePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reading = ref.watch(pveReadingProvider).value;
+    // The answer names a backup by its file alone: its notes are in the list
+    // the page before this one has read.
+    final kept = PveVolumeRows(node: node, storage: storage, content: 'backup');
+    final listed = [
+      for (final row in mapRows(ref.watch(pveReadProvider(kept.query)).value))
+        ?PveVolume.fromJson(row),
+    ];
+    final held = {for (final volume in listed) volume.volid: volume};
     return PvePushedPage(
       title: 'Make room',
       summary: Text(storage),
@@ -516,10 +517,14 @@ class PvePrunePage extends ConsumerWidget {
                   children: [
                     for (final row in rows)
                       PveLine(
-                        title: switch (intOrNull(row['vmid'])) {
-                          final vmid? =>
-                            reading?.guest(vmid)?.name ?? 'Guest $vmid',
-                          null => '${row['volid']}',
+                        title: switch (held[row['volid']] ??
+                            PveVolume.fromJson({
+                              ...row,
+                              'content': 'backup',
+                              'subtype': row['type'],
+                            })) {
+                          final volume? => pveVolumeTitle(volume),
+                          null => 'Guest ${row['vmid']}',
                         },
                         detail: switch (intOrNull(row['ctime'])) {
                           final at? => formatDateTimeStamp(

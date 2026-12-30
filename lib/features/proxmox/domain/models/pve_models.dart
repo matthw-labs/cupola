@@ -894,6 +894,16 @@ class PveVolume {
 
   String get storage => volid.split(':').first;
 
+  /// The first line of its notes. Null when it has none.
+  String? get notesLine => switch (notes?.split('\n').first.trim()) {
+    null || '' => null,
+    final line => line,
+  };
+
+  /// `VM 100`, by the number it was made of. Null when it has none.
+  String? get guestLabel =>
+      vmid == null ? null : '${guestKind?.short ?? 'Guest'} $vmid';
+
   /// The file's own name, without its storage and folder.
   String get fileName {
     final rest = volid.contains(':')

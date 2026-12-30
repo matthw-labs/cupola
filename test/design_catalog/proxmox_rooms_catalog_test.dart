@@ -6,19 +6,25 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cupola/core/widgets/app_dialog.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
+import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
 import 'package:cupola/features/proxmox/domain/pve_form.dart';
+import 'package:cupola/features/proxmox/domain/specs/pve_guest_specs.dart';
 import 'package:cupola/features/proxmox/domain/specs/pve_reports.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_screen_page.dart';
 import 'package:cupola/features/proxmox/presentation/console/pve_terminal_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_guest_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_hardware_page.dart';
 import 'package:cupola/features/proxmox/presentation/pages/pve_node_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_storage_page.dart';
+import 'package:cupola/features/proxmox/presentation/pages/pve_volume_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_allowance_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_collection_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_form_page.dart';
 import 'package:cupola/features/proxmox/presentation/pve_provider.dart';
+import 'package:cupola/features/proxmox/presentation/pve_runner.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_backups_screen.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_guests_screen.dart';
 import 'package:cupola/features/proxmox/presentation/rooms/pve_overview_screen.dart';
@@ -108,6 +114,63 @@ const _docker = PveGuest(
   name: 'docker',
   state: PveGuestState.running,
 );
+
+/// A backup of number 102, which `docker` has now: what [notes] say of it.
+Map<String, Object?> _backup(int day, {String? notes}) => {
+  'volid': 'nas:backup/vzdump-qemu-102-2024_03_0$day-02_00_08.vma.zst',
+  'content': 'backup',
+  'subtype': 'qemu',
+  'format': 'vma.zst',
+  'vmid': 102,
+  'size': 4000000000,
+  'ctime': 1709344808 - 86400 * day,
+  'notes': ?notes,
+};
+
+/// The question before a backup is restored over `docker`, open.
+class _RestoreOver extends StatefulWidget {
+  const _RestoreOver({this.notes});
+
+  final String? notes;
+
+  @override
+  State<_RestoreOver> createState() => _RestoreOverState();
+}
+
+class _RestoreOverState extends State<_RestoreOver> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final doubt = pveRestoreDoubt(
+        PveVolume.fromJson(_backup(2, notes: widget.notes))!,
+        _docker,
+      );
+      final command = pveRestoreCommand(
+        PveGuestKind.vm,
+        over: true,
+        doubted: doubt != null,
+      );
+      final warning = pveWords(command.warning!, {
+        'vmid': '102',
+        'doubt': ?doubt,
+      });
+      showAppTypedConfirmDialog(
+        context,
+        useRootNavigator: false,
+        title: 'Restore?',
+        message: '$warning Type docker to go on.',
+        phrase: 'docker',
+        confirmLabel: 'Restore',
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Theme.of(context).colorScheme.surface);
+}
 
 Future<void> _wait(WidgetTester tester) async {
   for (var i = 0; i < 20; i++) {
@@ -247,6 +310,57 @@ void main() {
         width: 390,
         height: 640,
         id: 'replication-failed',
+      ),
+      CatalogScene(
+        'A storage whose number 102 was used again · each backup by its '
+        'notes, or by its number when it has none, never by the guest of now',
+        (_) => _Room(
+          const PveStoragePage(storage: 'nas', node: 'pve'),
+          overrides: [
+            pveReadProvider(
+              const PveQuery('/nodes/pve/storage/nas/content', {
+                'content': 'backup',
+              }),
+            ).overrideWith(
+              (_) => [
+                _backup(1, notes: 'docker'),
+                _backup(2, notes: 'old-mail'),
+                _backup(3),
+              ],
+            ),
+          ],
+        ),
+        width: 390,
+        height: 760,
+        id: 'backups-of-a-reused-number',
+      ),
+      CatalogScene(
+        'A backup whose notes name another guest · what it was made of, and '
+        'who has that number now',
+        (_) => _Room(
+          PveVolumePage(
+            node: 'pve',
+            volume: PveVolume.fromJson(_backup(2, notes: 'old-mail'))!,
+          ),
+        ),
+        width: 390,
+        height: 860,
+        id: 'backup-of-another-guest',
+      ),
+      CatalogScene(
+        'Restoring it over the guest of now · the question says the two differ',
+        (_) => const _Room(_RestoreOver(notes: 'old-mail')),
+        width: 390,
+        height: 480,
+        id: 'restore-over-another-guest',
+      ),
+      CatalogScene(
+        'Restoring one with no notes · the question says that Cupola cannot '
+        'tell',
+        (_) => const _Room(_RestoreOver()),
+        width: 390,
+        height: 480,
+        id: 'restore-over-unnamed',
       ),
       CatalogScene(
         'A container\'s console',

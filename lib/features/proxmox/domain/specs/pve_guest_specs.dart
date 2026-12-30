@@ -2754,123 +2754,125 @@ final pveGuestTrim = PveCommand(
 
 // ─── Restoring ──────────────────────────────────────────────────────────────
 
-/// Bringing a backup back, as a new guest or over the one it was made of.
-PveCommand pveRestoreCommand(PveGuestKind kind, {required bool over}) =>
-    PveCommand(
-      label: over ? 'Restore over ${kind.word}' : 'Restore ${kind.word}',
-      path: '/nodes/{node}/${kind.wire}',
-      need: const PveNeed(
-        ['/vms/{vmid}', '/vms'],
-        ['VM.Allocate', 'VM.Backup'],
-      ),
-      body: {
+/// Bringing a backup back, as a new guest or over the one that has its number.
+/// What `{doubt}` stands for is said first, with [doubted].
+PveCommand pveRestoreCommand(
+  PveGuestKind kind, {
+  required bool over,
+  bool doubted = false,
+}) => PveCommand(
+  label: over ? 'Restore over ${kind.word}' : 'Restore ${kind.word}',
+  path: '/nodes/{node}/${kind.wire}',
+  need: const PveNeed(['/vms/{vmid}', '/vms'], ['VM.Allocate', 'VM.Backup']),
+  body: {
+    if (kind == PveGuestKind.vm)
+      'archive': '{volid}'
+    else ...{
+      'ostemplate': '{volid}',
+      'restore': true,
+    },
+    if (over) ...{'vmid': '{vmid}', 'force': true},
+  },
+  care: over ? PveCare.typed : PveCare.none,
+  warning: over
+      ? '${doubted ? '{doubt} ' : ''}'
+            'Everything ${kind.word} {vmid} has now is deleted, and the backup '
+            'takes its place.'
+      : null,
+  follow: PveFollow.page,
+  submit: 'Restore',
+  form: PveForm(
+    sections: [
+      PveSection('Restore', [
+        if (!over)
+          const PveNumber(
+            'vmid',
+            'ID',
+            required: true,
+            min: 100,
+            max: 999999999,
+            suggest: '/cluster/nextid',
+          ),
+        PveChoice(
+          'storage',
+          'To storage',
+          source: pveStoragesFor(
+            kind == PveGuestKind.vm ? 'images' : 'rootdir',
+          ),
+          // For a container left without one Proxmox takes `local`, which
+          // seldom takes disks, and never the ones it had.
+          required: kind == PveGuestKind.container,
+          unset: 'The ones in the backup',
+        ),
+        PveFlag(
+          'unique',
+          'As a new one',
+          initial: over ? null : '1',
+          help: 'With new network addresses, so that both can run.',
+        ),
+        _startNow,
         if (kind == PveGuestKind.vm)
-          'archive': '{volid}'
-        else ...{
-          'ostemplate': '{volid}',
-          'restore': true,
-        },
-        if (over) ...{'vmid': '{vmid}', 'force': true},
-      },
-      care: over ? PveCare.typed : PveCare.none,
-      warning: over
-          ? 'Everything ${kind.word} {vmid} has now is deleted, and the backup '
-                'takes its place.'
-          : null,
-      follow: PveFollow.page,
-      submit: 'Restore',
-      form: PveForm(
-        sections: [
-          PveSection('Restore', [
-            if (!over)
-              const PveNumber(
-                'vmid',
-                'ID',
-                required: true,
-                min: 100,
-                max: 999999999,
-                suggest: '/cluster/nextid',
-              ),
-            PveChoice(
-              'storage',
-              'To storage',
-              source: pveStoragesFor(
-                kind == PveGuestKind.vm ? 'images' : 'rootdir',
-              ),
-              // For a container left without one Proxmox takes `local`, which
-              // seldom takes disks, and never the ones it had.
-              required: kind == PveGuestKind.container,
-              unset: 'The ones in the backup',
-            ),
-            PveFlag(
-              'unique',
-              'As a new one',
-              initial: over ? null : '1',
-              help: 'With new network addresses, so that both can run.',
-            ),
-            _startNow,
-            if (kind == PveGuestKind.vm)
-              const PveFlag(
-                'live-restore',
-                'Start it while it is restored',
-                help:
-                    'From a Proxmox Backup Server. If the restore fails, what '
-                    'it wrote meanwhile is lost.',
-                advanced: true,
-              )
-            else ...[
-              const PveChoice(
-                'unprivileged',
-                'Privileges',
-                unset: 'As in the backup',
-                options: [
-                  PveOption('1', 'Unprivileged'),
-                  PveOption('0', 'Privileged'),
-                ],
-                advanced: true,
-              ),
-              const PveFlag(
-                'ignore-unpack-errors',
-                'Go on past errors',
-                advanced: true,
-              ),
+          const PveFlag(
+            'live-restore',
+            'Start it while it is restored',
+            help:
+                'From a Proxmox Backup Server. If the restore fails, what '
+                'it wrote meanwhile is lost.',
+            advanced: true,
+          )
+        else ...[
+          const PveChoice(
+            'unprivileged',
+            'Privileges',
+            unset: 'As in the backup',
+            options: [
+              PveOption('1', 'Unprivileged'),
+              PveOption('0', 'Privileged'),
             ],
-            if (kind == PveGuestKind.vm)
-              const PveText(
-                'name',
-                'Name',
-                unsetWords: 'As in the backup',
-                advanced: true,
-              )
-            else
-              const PveText(
-                'hostname',
-                'Hostname',
-                unsetWords: 'As in the backup',
-                advanced: true,
-              ),
-            const PveNumber(
-              'memory',
-              'Memory',
-              min: 16,
-              unit: 'MiB',
-              hint: 'As in the backup',
-              advanced: true,
-            ),
-            const PveNumber(
-              'cores',
-              'Cores',
-              min: 1,
-              max: 8192,
-              hint: 'As in the backup',
-              advanced: true,
-            ),
-            _pool,
-            _bwlimit,
-          ]),
+            advanced: true,
+          ),
+          const PveFlag(
+            'ignore-unpack-errors',
+            'Go on past errors',
+            advanced: true,
+          ),
         ],
-      ),
-    );
+        if (kind == PveGuestKind.vm)
+          const PveText(
+            'name',
+            'Name',
+            unsetWords: 'As in the backup',
+            advanced: true,
+          )
+        else
+          const PveText(
+            'hostname',
+            'Hostname',
+            unsetWords: 'As in the backup',
+            advanced: true,
+          ),
+        const PveNumber(
+          'memory',
+          'Memory',
+          min: 16,
+          unit: 'MiB',
+          hint: 'As in the backup',
+          advanced: true,
+        ),
+        const PveNumber(
+          'cores',
+          'Cores',
+          min: 1,
+          max: 8192,
+          hint: 'As in the backup',
+          advanced: true,
+        ),
+        _pool,
+        _bwlimit,
+      ]),
+    ],
+  ),
+);
 
 // ─── The rest of a guest's page ─────────────────────────────────────────────
 

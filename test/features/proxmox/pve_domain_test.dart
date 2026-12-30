@@ -5,6 +5,7 @@ import 'package:cupola/core/utils/service_routes.dart';
 import 'package:cupola/features/proxmox/domain/models/pve_models.dart';
 import 'package:cupola/features/proxmox/domain/pve_access.dart';
 import 'package:cupola/features/proxmox/domain/pve_attention.dart';
+import 'package:cupola/features/proxmox/domain/pve_backup_origin.dart';
 import 'package:cupola/features/proxmox/domain/pve_collection.dart';
 import 'package:cupola/features/proxmox/domain/pve_guest_config.dart';
 import 'package:cupola/features/proxmox/domain/pve_property.dart';
@@ -14,6 +15,64 @@ import 'package:cupola/features/proxmox/domain/pve_token_setup.dart';
 import 'package:cupola/features/proxmox/domain/pve_version.dart';
 
 void main() {
+  group('whose backup it is', () {
+    PveVolume backup({String? notes, String kind = 'qemu'}) =>
+        PveVolume.fromJson({
+          'volid': 'nas:backup/vzdump-$kind-102-2024_03_02-02_00_08.vma.zst',
+          'content': 'backup',
+          'vmid': 102,
+          'notes': ?notes,
+        })!;
+    const docker = PveGuest(
+      ref: PveGuestRef(kind: PveGuestKind.vm, node: 'pve', vmid: 102),
+      name: 'docker',
+      state: PveGuestState.running,
+    );
+
+    test('its notes name it, and the guest of now never does', () {
+      expect(pveVolumeTitle(backup(notes: 'old-mail')), 'old-mail');
+      expect(pveVolumeTitle(backup(notes: 'old-mail\nweekly')), 'old-mail');
+      expect(pveVolumeTitle(backup()), 'VM 102');
+      expect(pveVolumeTitle(backup(notes: '  \n ')), 'VM 102');
+      expect(pveVolumeTitle(backup(kind: 'lxc')), 'CT 102');
+    });
+
+    test('a file that is no backup keeps its name', () {
+      const iso = PveVolume(volid: 'local:iso/debian-13.iso', content: 'iso');
+      expect(pveVolumeTitle(iso), 'debian-13.iso');
+    });
+
+    test('only notes that are the name of the guest of now settle it', () {
+      expect(
+        pveBackupOrigin(backup(notes: 'Docker'), docker),
+        PveBackupOrigin.same,
+      );
+      // `docker-old` holds the name and is another guest.
+      expect(
+        pveBackupOrigin(backup(notes: 'docker-old'), docker),
+        PveBackupOrigin.other,
+      );
+      expect(pveBackupOrigin(backup(), docker), PveBackupOrigin.unnamed);
+      expect(
+        pveBackupOrigin(backup(notes: 'docker'), null),
+        PveBackupOrigin.other,
+      );
+    });
+
+    test('what is said before it is restored over the guest of now', () {
+      expect(pveRestoreDoubt(backup(notes: 'docker'), docker), isNull);
+      expect(
+        pveRestoreDoubt(backup(notes: 'old-mail'), docker),
+        'The notes of this backup say "old-mail", and VM 102 is docker now.',
+      );
+      expect(
+        pveRestoreDoubt(backup(), docker),
+        'This backup has no notes, so Cupola cannot tell whether it was made '
+        'of docker.',
+      );
+    });
+  });
+
   group('the version', () {
     test('is read out of every form Proxmox writes it in', () {
       expect(PveVersion.parse('9.3.1'), const PveVersion(9, 3, 1));
