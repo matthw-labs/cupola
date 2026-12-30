@@ -27,11 +27,15 @@ class _Nas extends TrueNasWsClient {
   _Nas(this.answers) : super(baseUrl: 'https://nas.local', apiKey: 'k');
 
   final Map<String, Object?> answers;
+
+  /// How many times each method was called.
+  final Map<String, int> asked = {};
   final List<(String, Object?)> commands = [];
 
   static const _verbs = {'start', 'stop', 'restart', 'resume', 'delete'};
 
   FutureOr<Object?> _answer(String method, List<dynamic> params) {
+    asked.update(method, (count) => count + 1, ifAbsent: () => 1);
     if (_verbs.contains(method.split('.').last)) {
       commands.add((method, params.first));
     }
@@ -205,6 +209,36 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Stopped HAOS'), findsNothing);
+    });
+
+    testWidgets('a Retry draws the wait and reads the VM again, as the first '
+        'one did', (tester) async {
+      final answers = {..._classicOnly(), 'vm.stop': null};
+      final nas = await _pump(tester, _vmsPage, answers);
+      await _pick(tester, 'HAOS', 'Stop');
+      await tester.tap(find.text('Stop instance'));
+      await tester.pumpAndSettle();
+      final read = nas.asked['vm.query']!;
+
+      final stopping = Completer<Object?>();
+      nas.answers['vm.stop'] = stopping;
+      nas.answers['vm.query'] = [
+        for (final row in _vms)
+          {
+            ...(row as Map).cast<String, Object?>(),
+            'status': {'state': 'STOPPED'},
+          },
+      ];
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.bySemanticsLabel(RegExp('Stopping HAOS')), findsOneWidget);
+
+      stopping.complete(null);
+      await tester.pumpAndSettle();
+      // Once to check the guest, once for the page.
+      expect(nas.asked['vm.query'], greaterThanOrEqualTo(read + 2));
+      expect(find.byUiTooltip('Start HAOS'), findsOneWidget);
     });
 
     testWidgets('while a stop waits for the guest, the row says so and offers '

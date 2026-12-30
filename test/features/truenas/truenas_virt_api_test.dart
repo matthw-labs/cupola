@@ -329,6 +329,25 @@ void main() {
       expect(client.params[4], [3]);
     });
 
+    test('a stop whose outcome TrueNAS cannot read is not a stop', () async {
+      final client = _RecordingClient({
+        'vm.stop': null,
+        'vm.query': [_libvirtRow(3, 'ERROR')],
+      });
+
+      await expectLater(
+        TrueNasVirtApi(client).stop('vm.3'),
+        throwsA(
+          isA<TrueNasInstanceFailure>().having(
+            failureDiagnostic,
+            'detail',
+            'It was asked to shut down, and TrueNAS cannot tell whether it '
+                'did.',
+          ),
+        ),
+      );
+    });
+
     test('a stop the guest ignored is a failure that says so', () async {
       final client = _RecordingClient({
         'vm.stop': null,

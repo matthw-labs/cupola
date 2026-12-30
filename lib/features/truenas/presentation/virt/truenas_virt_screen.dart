@@ -700,7 +700,8 @@ class VirtLifecycleButton extends ConsumerWidget {
     );
   }
 
-  /// Runs one command and reads the instance again, whatever came of it.
+  /// Runs one command and reads the instance again, whatever came of it. Both
+  /// are part of the command, so that a `Retry` does them too.
   ///
   /// Outside Incus the answer comes when the guest has done it, so the wait is
   /// drawn ([truenasVirtDoingProvider]) and the outcome is said as [done].
@@ -718,20 +719,22 @@ class VirtLifecycleButton extends ConsumerWidget {
     final container = ProviderScope.containerOf(context, listen: false);
     final connectionId = readTrueNasConnectionId(ref);
     final underWay = container.read(truenasVirtDoingProvider.notifier);
-    if (!instance.isIncus) underWay.begin(connectionId, instance.id, doing);
-    try {
-      await runTrueNasAction(
-        context,
-        ref,
-        action: action,
-        successMessage: instance.isIncus ? asked : '$done ${instance.name}',
-        failureMessage: failure,
-        connectionId: connectionId,
-      );
-    } finally {
-      if (!instance.isIncus) underWay.end(connectionId, instance.id);
-      container.invalidate(truenasVirtInstancesProvider(type));
-      container.invalidate(truenasVirtInstanceProvider(instance.id));
-    }
+    await runTrueNasAction(
+      context,
+      ref,
+      action: () async {
+        if (!instance.isIncus) underWay.begin(connectionId, instance.id, doing);
+        try {
+          await action();
+        } finally {
+          if (!instance.isIncus) underWay.end(connectionId, instance.id);
+          container.invalidate(truenasVirtInstancesProvider(type));
+          container.invalidate(truenasVirtInstanceProvider(instance.id));
+        }
+      },
+      successMessage: instance.isIncus ? asked : '$done ${instance.name}',
+      failureMessage: failure,
+      connectionId: connectionId,
+    );
   }
 }

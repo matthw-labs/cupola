@@ -20,7 +20,7 @@ TrueNAS has three subsystems for this, and a release has one or two of them. The
 - **Both kinds of VM on one page**: one list, the classic ones first, and an Incus one ends its line with `Incus`. With one kind there is nothing to tell apart, so nothing is said.
 - **Commands**: the play glyph on one that is off, a menu with Stop and Restart on one that runs. A frozen classic VM has `Resume`; a frozen container of 27 has none, because TrueNAS has no method for it.
 - **The wait**: outside Incus a stop lasts until the guest is down, up to five minutes. The row and the page both say `Stopping` and draw the wait where the button was, so there is no second Stop to press.
-- **The outcome**: what happened, not what was asked: `Stopped HAOS`, or `Could not stop HAOS` with `It was asked to shut down and is still running.`
+- **The outcome**: what happened, not what was asked: `Stopped HAOS`, or `Could not stop HAOS` with `It was asked to shut down and is still running.` When TrueNAS cannot read the state after it, that is not a stop either: `It was asked to shut down, and TrueNAS cannot tell whether it did.`
 - **Restart** asks first, and outside Incus the question adds `If it does not shut down in time, it is turned off.`, which is what TrueNAS does.
 - **New** is drawn only where TrueNAS takes it: a container for as long as there is Incus, a VM before 25.04.2. Elsewhere an empty view says `New ones are made in the TrueNAS web UI.`
 - **Delete** is on the page of an Incus instance and of a 27 container, never of a classic VM. It is never forced.

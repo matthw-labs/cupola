@@ -150,7 +150,8 @@ class TrueNasVirtApi extends TrueNasApiBase {
   /// Asks the guest to shut down.
   ///
   /// Outside Incus the job ends without an error even when the guest ignored
-  /// it, so the state is read back, and a guest still up is a failure here.
+  /// it, so the state is read back, and a guest still up is a failure here. So
+  /// is one whose state TrueNAS cannot read: nobody saw it stop.
   Future<dynamic> stop(String id, {bool force = false}) async {
     final (:source, :wire) = trueNasVirtRef(id);
     if (source == TrueNasVirtSource.incus) {
@@ -170,9 +171,16 @@ class TrueNasVirtApi extends TrueNasApiBase {
         _shutdownWait,
       ),
     );
-    if ((await getInstance(id))?.isRunning ?? false) {
+    final after = await getInstance(id);
+    if (after == null) return;
+    if (after.isRunning) {
       throw const TrueNasInstanceFailure(
         'It was asked to shut down and is still running.',
+      );
+    }
+    if (after.isUnread) {
+      throw const TrueNasInstanceFailure(
+        'It was asked to shut down, and TrueNAS cannot tell whether it did.',
       );
     }
   }
