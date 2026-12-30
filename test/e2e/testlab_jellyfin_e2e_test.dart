@@ -16,6 +16,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/stream/domain/models/stream_item.dart';
 import 'package:cupola/features/stream/domain/models/stream_library.dart';
 import 'package:cupola/features/stream/domain/models/stream_session.dart';
+import 'package:cupola/features/stream/domain/stream_external_match.dart';
 
 import '../test_helpers/settings_scope.dart';
 import '../test_helpers/testlab_host.dart';
@@ -131,6 +132,51 @@ void main() {
       expect(detail.title, 'Big Buck Bunny');
       expect(detail.kind, StreamItemKind.movie);
       expect(detail.runtimeMs, greaterThan(60000));
+    });
+
+    test('a movie with no id is found by its title and year, and one under '
+        'another id is not called absent', () async {
+      final libraries = await client.getLibraries();
+      final films = libraries.singleWhere((library) => library.name == 'Films');
+      final movie = (await client.getLibraryPage(
+        libraryId: films.id,
+        sort: StreamLibrarySort.name,
+        limit: 50,
+      )).items.singleWhere((item) => item.title == 'Big Buck Bunny');
+      final page = '/Users/$viewerId/Items/${movie.id}';
+      final record = (await client.dio.get<Map<String, dynamic>>(page)).data!;
+      Future<void> file(Map<String, Object?> ids) => client.dio.post<void>(
+        '/Items/${movie.id}',
+        data: {...record, 'ProviderIds': ids},
+      );
+      addTearDown(
+        () => file((record['ProviderIds'] as Map).cast<String, Object?>()),
+      );
+      Future<StreamExternalLookup> asked(int year) async {
+        // A client of its own: an index is trusted for ten minutes.
+        final fresh = JellyfinClient(
+          baseUrl: _Lab.jellyfinUrl,
+          apiKey: lab.adminToken,
+          userId: viewerId,
+        );
+        addTearDown(fresh.close);
+        return fresh.lookupByExternalId(
+          tmdbId: '10378',
+          kind: StreamItemKind.movie,
+          title: 'Big Buck Bunny',
+          year: year,
+        );
+      }
+
+      final year = record['ProductionYear'] as int;
+      await file(const {});
+      expect((await asked(year)).item?.id, movie.id);
+      expect(
+        (await asked(year - 20)).outcome,
+        StreamLookupOutcome.notInLibrary,
+      );
+      await file(const {'Tmdb': '1'});
+      expect((await asked(year)).outcome, StreamLookupOutcome.notVerified);
     });
 
     test('the series and the album are browsable the same way', () async {
