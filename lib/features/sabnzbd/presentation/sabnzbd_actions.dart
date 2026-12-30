@@ -66,6 +66,7 @@ Future<List<String>> runSabnzbdBulkAction(
       if (acted.isEmpty) {
         throw SabnzbdException(
           'SABnzbd acted on none of the ${requestedIds.length} jobs',
+          refusedByService: true,
         );
       }
     },

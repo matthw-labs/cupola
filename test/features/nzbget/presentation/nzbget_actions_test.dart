@@ -75,6 +75,8 @@ void main() {
       expect(find.text('Job paused'), findsNothing);
       expect(find.textContaining('Could not pause the job'), findsOneWidget);
       expect(find.textContaining('rejected'), findsOneWidget);
+      expect(find.textContaining('may still have gone through'), findsNothing);
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
     });
 
     testWidgets('a rejected append (NZBID 0) is a failure too', (tester) async {
@@ -90,6 +92,25 @@ void main() {
 
       expect(outcomes, [isFalse]);
       expect(find.textContaining('rejected'), findsOneWidget);
+      expect(find.textContaining('may still have gone through'), findsNothing);
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
+    });
+
+    testWidgets('an error NZBGet wrote in its answer is a no, not a write that '
+        'may have landed', (tester) async {
+      final adapter = CapturingHttpAdapter(
+        response: {
+          'version': '1.1',
+          'error': {'name': 'JSONRPCError', 'code': 2, 'message': 'Invalid ID'},
+        },
+      );
+
+      final outcomes = await _run(tester, adapter, (c) => c.pauseGroup(5));
+
+      expect(outcomes, [isFalse]);
+      expect(find.textContaining('Could not pause the job'), findsOneWidget);
+      expect(find.textContaining('may still have gone through'), findsNothing);
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
     });
 
     testWidgets('an accepted command still reports success', (tester) async {

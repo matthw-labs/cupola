@@ -24,11 +24,11 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 ///
 /// A failure that the same request can get past carries `Retry`, which runs
 /// [action] again with the same follow-up: not a refusal of the request as made
-/// (a 4xx other than a timeout or too many requests), which the service would
-/// answer the same way, and not a write that may have landed (see
-/// [writeMayHaveLanded]), which is read back rather than sent again. The
-/// outcome is said even when the page that asked has gone: the app's own
-/// navigator says it instead, and `Retry` runs from there. That is why the
+/// (a 4xx other than a timeout or too many requests, or a no written in a 200),
+/// which the service would answer the same way, and not a write that may have
+/// landed (see [writeMayHaveLanded]), which is read back rather than sent
+/// again. The outcome is said even when the page that asked has gone: the app's
+/// own navigator says it instead, and `Retry` runs from there. That is why the
 /// follow-up goes through the provider container [context] reads rather than
 /// through [ref], which dies with its widget.
 ///
@@ -147,10 +147,12 @@ void Function(void Function(BuildContext at) show) outcomeSayer(
   };
 }
 
-/// Whether the service turned down this request as it was made: a 4xx other
-/// than a timeout (408) or too many requests (429), both of which pass.
-/// Sending it again gets the same answer.
+/// Whether the service turned down this request as it was made: a refusal it
+/// wrote in a 200 ([isServiceRefusal]), or a 4xx other than a timeout (408) or
+/// too many requests (429), both of which pass. Sending it again gets the same
+/// answer.
 bool _refusedAsMade(Object error) => switch (error) {
+  _ when isServiceRefusal(error) => true,
   DioException(response: Response(:final statusCode?)) =>
     statusCode >= 400 &&
         statusCode < 500 &&

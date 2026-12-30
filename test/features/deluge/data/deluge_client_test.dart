@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/features/deluge/data/deluge_client.dart';
 import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 
@@ -681,6 +682,47 @@ void main() {
         false,
         true,
       ]);
+    });
+
+    test('a no from Deluge changed nothing; an answer that broke off may '
+        'have', () async {
+      final web = FakeDelugeWeb()
+        ..on(
+          'core.pause_torrents',
+          const DelugeReply.error('Permission denied'),
+        );
+      await expectLater(
+        _clientOver(web).stop([_pack]),
+        throwsA(
+          isA<DelugeException>()
+              .having(isServiceRefusal, 'refused', isTrue)
+              .having(writeMayHaveLanded, 'may have landed', isFalse),
+        ),
+      );
+
+      const lost = DelugeException(
+        'Deluge request failed',
+        reason: ServiceFailureReason.timeout,
+      );
+      expect(isServiceRefusal(lost), isFalse);
+      expect(writeMayHaveLanded(lost), isTrue);
+    });
+
+    test('a write with no daemon behind the Web UI changed nothing, and can '
+        'be sent again', () async {
+      final web = FakeDelugeWeb()
+        ..connected = false
+        ..connects = false;
+
+      await expectLater(
+        _clientOver(web).stop([_pack]),
+        throwsA(
+          isA<DelugeDaemonDetached>()
+              .having(writeMayHaveLanded, 'may have landed', isFalse)
+              .having(isServiceRefusal, 'refused as made', isFalse),
+        ),
+      );
+      expect(web.to('core.pause_torrents'), isEmpty);
     });
 
     test('what could not be removed is in the answer, and said', () async {

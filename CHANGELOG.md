@@ -95,6 +95,9 @@
 - **Adding a title where nothing can be searched** says so. On a Radarr or a Sonarr with no
   indexer to search, Cupola promised to ask "your 0 indexers". *Search when added* is off
   there now, and the title is only added.
+- **A command Transmission, SABnzbd or NZBGet turns down** is no longer said to have maybe
+  gone through, when the service had already answered no. Thanks to SlimGary, whose pull
+  request (#26) pointed it out.
 - **qBittorrent 5.2 and later** say a wrong password the way they refuse an address, and
   Cupola blamed the address. It now tells the two apart and names the password.
 - **Dockge with agents** lists only the stacks of the instance you are looking at. The

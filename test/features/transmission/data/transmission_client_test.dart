@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 
@@ -629,6 +630,33 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('a no from the daemon changed nothing; no answer at all may '
+        'have', () async {
+      final client = TransmissionClient(
+        url: 'https://nas.local:9091',
+        dio: _dio(
+          ScriptedHttpAdapter([
+            const ScriptedReply(body: {'result': 'invalid argument'}),
+          ]),
+        ),
+      );
+      await expectLater(
+        client.session(),
+        throwsA(
+          isA<TransmissionException>()
+              .having(isServiceRefusal, 'refused', isTrue)
+              .having(writeMayHaveLanded, 'may have landed', isFalse),
+        ),
+      );
+
+      const lost = TransmissionException(
+        'Transmission request failed',
+        reason: ServiceFailureReason.timeout,
+      );
+      expect(isServiceRefusal(lost), isFalse);
+      expect(writeMayHaveLanded(lost), isTrue);
     });
 
     test('HTML on a 200 is reported as "the API is not here"', () async {

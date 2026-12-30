@@ -18,8 +18,26 @@ DioException _dio(DioExceptionType type, {int? status}) {
   );
 }
 
+class _Answered implements Exception, HasServiceRefusal {
+  const _Answered({required this.refusedByService});
+
+  @override
+  final bool refusedByService;
+}
+
 void main() {
   group('writeMayHaveLanded', () {
+    test('a no written in a 200 changed nothing, and the same class with no '
+        'answer in it may have landed', () {
+      const refused = _Answered(refusedByService: true);
+      const lost = _Answered(refusedByService: false);
+
+      expect(isServiceRefusal(refused), isTrue);
+      expect(writeMayHaveLanded(refused), isFalse);
+      expect(isServiceRefusal(lost), isFalse);
+      expect(writeMayHaveLanded(lost), isTrue);
+    });
+
     test('a write that was sent and got nothing readable back may have '
         'landed', () {
       expect(writeMayHaveLanded(_dio(DioExceptionType.receiveTimeout)), isTrue);

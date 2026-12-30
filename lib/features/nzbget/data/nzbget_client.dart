@@ -4,21 +4,29 @@ import 'package:dio/dio.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
 /// Error thrown by [NzbgetClient]. Carries the [reason] so a caller verifying
 /// the connection can tell an unreachable host from rejected credentials.
-class NzbgetException implements Exception, HasFailureReason, HasFailureCause {
+class NzbgetException
+    implements Exception, HasFailureReason, HasFailureCause, HasServiceRefusal {
   const NzbgetException(
     this.message, {
     this.reason = ServiceFailureReason.unknown,
+    this.refusedByService = false,
     this.cause,
   });
   final String message;
   @override
   final ServiceFailureReason reason;
+
+  /// NZBGet read the request and answered it with an `error` of its own. That
+  /// is a different fact from an answer that never came back.
+  @override
+  final bool refusedByService;
 
   /// The failure this wraps, when it wraps one: what it knew (which gateway
   /// answered, for one) survives the wrapping.
@@ -134,7 +142,7 @@ class NzbgetClient {
         final message = error is Map
             ? (error['message'] ?? error).toString()
             : error.toString();
-        throw NzbgetException(message);
+        throw NzbgetException(message, refusedByService: true);
       }
       return map['result'];
     } on DioException catch (e) {

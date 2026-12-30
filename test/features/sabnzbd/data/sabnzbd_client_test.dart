@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
 
 import '../../../test_helpers/capturing_http_adapter.dart';
@@ -82,6 +83,36 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('a no from SABnzbd changed nothing; no answer at all may have', () {
+      Matcher refused() => throwsA(
+        isA<SabnzbdException>()
+            .having(isServiceRefusal, 'refused', isTrue)
+            .having(writeMayHaveLanded, 'may have landed', isFalse),
+      );
+      SabnzbdClient answering(Map<String, dynamic> body) =>
+          _client(CapturingHttpAdapter(response: body));
+
+      expect(answering({'status': false}).deleteJob('nzo_gone'), refused());
+      expect(
+        answering({'status': false}).addFile('a.nzb', const [1]),
+        refused(),
+      );
+      expect(
+        answering({
+          'status': true,
+          'nzo_ids': <String>[],
+        }).addFile('a.nzb', const [1]),
+        refused(),
+      );
+
+      const lost = SabnzbdException(
+        'SABnzbd request failed',
+        reason: ServiceFailureReason.timeout,
+      );
+      expect(isServiceRefusal(lost), isFalse);
+      expect(writeMayHaveLanded(lost), isTrue);
     });
 
     test('a bare refusal is not misreported as an auth problem', () {

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/service_action.dart';
 
 import 'package:cupola/core/utils/snack_bar_helper.dart';
@@ -29,8 +30,11 @@ bool _isRejection(Object? result) {
 
 /// NZBGet answered and refused: a failure with words and no transport fault
 /// behind it, so the toast says what NZBGet did and not that it did not answer.
-class _Rejected implements Exception {
+class _Rejected implements Exception, HasServiceRefusal {
   const _Rejected();
+
+  @override
+  bool get refusedByService => true;
 
   @override
   String toString() => 'NZBGet rejected the request.';
@@ -63,8 +67,9 @@ Future<bool> runNzbgetAction(
     context,
     ref,
     action: () async {
-      // A refused command is a failure like any other: the same words, a
-      // re-read of what the queue now holds, and a Retry.
+      // A refused command changed nothing and would be refused again: the
+      // same words as any failure, a re-read of what the queue now holds, and
+      // no Retry.
       if (_isRejection(await action(client))) {
         throw const _Rejected();
       }

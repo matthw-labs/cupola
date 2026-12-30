@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cupola/core/capability/capability_copy.dart';
 import 'package:cupola/core/capability/capability_scope.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/service_action.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -48,6 +49,14 @@ DioException _timedOut() {
     requestOptions: request,
     type: DioExceptionType.receiveTimeout,
   );
+}
+
+/// A no the service wrote in the body of a 200, as Deluge and Transmission do.
+class _RefusedInA200 implements Exception, HasServiceRefusal {
+  const _RefusedInA200();
+
+  @override
+  bool get refusedByService => true;
 }
 
 /// Pumps a button that runs [error] through [runServiceAction], under a
@@ -202,6 +211,15 @@ void main() {
       await _pump(tester, error: _status(400));
 
       expect(find.textContaining('Could not start the VM'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
+    });
+
+    testWidgets('a no written in a 200 is not said to have gone through, and '
+        'is not sent again', (tester) async {
+      await _pump(tester, error: const _RefusedInA200());
+
+      expect(find.textContaining('Could not start the VM'), findsOneWidget);
+      expect(find.textContaining('may still have gone through'), findsNothing);
       expect(find.widgetWithText(SnackBarAction, 'Retry'), findsNothing);
     });
 

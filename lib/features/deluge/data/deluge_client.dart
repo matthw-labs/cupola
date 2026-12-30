@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -19,7 +20,8 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// of what Deluge itself said ([DelugeClient.sentenceOf]), never an
 /// interpolated `DioException`, request URI, cookie or password: it is printed
 /// as it stands.
-class DelugeException implements Exception, HasFailureReason, HasFailureCause {
+class DelugeException
+    implements Exception, HasFailureReason, HasFailureCause, HasServiceRefusal {
   const DelugeException(
     this.message, {
     this.reason = ServiceFailureReason.unknown,
@@ -37,6 +39,9 @@ class DelugeException implements Exception, HasFailureReason, HasFailureCause {
   /// which is a different fact from one that never arrived or whose answer
   /// never came back, and [message] is Deluge's own words.
   final bool rejectedByDaemon;
+
+  @override
+  bool get refusedByService => rejectedByDaemon;
 
   /// The failure this wraps, when it wraps one: what it knew (which gateway
   /// answered, for one) survives the wrapping.
@@ -56,7 +61,11 @@ class DelugeException implements Exception, HasFailureReason, HasFailureCause {
 /// second is gone, and does not look for it again when it comes back. So the
 /// server is there and the password is right, and "did not answer" and
 /// "rejected" would both be false: a fault, amber, with one thing to do.
-class DelugeDaemonDetached extends DelugeException implements HasFailureDetail {
+///
+/// A write that ends here was handed to no daemon, so it changed nothing, and
+/// it can be sent again once there is one.
+class DelugeDaemonDetached extends DelugeException
+    implements HasFailureDetail, ServiceRefusedWrite {
   const DelugeDaemonDetached()
     : super(sentence, reason: ServiceFailureReason.serverError);
 

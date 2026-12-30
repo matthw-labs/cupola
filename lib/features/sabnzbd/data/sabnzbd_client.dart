@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/settings/domain/probe_identity.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -13,15 +14,23 @@ import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
 /// URL query string) can never reach a log, snackbar or crash report. Carries
 /// the [reason] so a caller verifying the connection can tell an unreachable
 /// host from a rejected API key.
-class SabnzbdException implements Exception, HasFailureReason, HasFailureCause {
+class SabnzbdException
+    implements Exception, HasFailureReason, HasFailureCause, HasServiceRefusal {
   const SabnzbdException(
     this.message, {
     this.reason = ServiceFailureReason.unknown,
+    this.refusedByService = false,
     this.cause,
   });
   final String message;
   @override
   final ServiceFailureReason reason;
+
+  /// SABnzbd read the request and did nothing: `"status": false`, or a reply
+  /// that names no job. That is a different fact from an answer that never
+  /// came back.
+  @override
+  final bool refusedByService;
 
   /// The failure this wraps, when it wraps one: what it knew (which gateway
   /// answered, for one) survives the wrapping.
@@ -126,6 +135,7 @@ class SabnzbdClient {
             reason: looksUnauthorizedMessage(message)
                 ? ServiceFailureReason.unauthorized
                 : ServiceFailureReason.unknown,
+            refusedByService: true,
           );
         }
         return data;
@@ -369,6 +379,7 @@ class SabnzbdClient {
             reason: looksUnauthorizedMessage(message)
                 ? ServiceFailureReason.unauthorized
                 : ServiceFailureReason.unknown,
+            refusedByService: true,
           );
         }
         final ids = data['nzo_ids'];
@@ -379,7 +390,7 @@ class SabnzbdClient {
         // status said: only a reply naming at least one job counts.
         throw SabnzbdException(
           'SABnzbd did not add the NZB',
-          reason: ServiceFailureReason.unknown,
+          refusedByService: true,
         );
       }
       if (data is String) {

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/redirect_guard.dart';
+import 'package:cupola/core/network/write_outcome.dart';
 import 'package:cupola/core/utils/url_utils.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
@@ -21,7 +22,7 @@ import 'package:cupola/features/settings/domain/service_key.dart';
 /// that keeps a password out of `AppErrorState`, which renders `toString()`
 /// verbatim.
 class TransmissionException
-    implements Exception, HasFailureReason, HasFailureCause {
+    implements Exception, HasFailureReason, HasFailureCause, HasServiceRefusal {
   const TransmissionException(
     this.message, {
     this.reason = ServiceFailureReason.unknown,
@@ -47,6 +48,9 @@ class TransmissionException
   /// never arrived or whose answer never came back, and [message] is the
   /// daemon's own words.
   final bool rejectedByDaemon;
+
+  @override
+  bool get refusedByService => rejectedByDaemon;
 
   @override
   String toString() => 'TransmissionException: $message';
