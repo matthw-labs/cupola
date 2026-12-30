@@ -61,13 +61,13 @@ export const rivals: Rival[] = [
       {
         label: 'Media and requests',
         them: 'Sonarr, Radarr, Lidarr, Bazarr, Seerr, Chaptarr, Sick Beard',
-        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (with sign-in for household members)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr (Bookshelf too), Bazarr, Seerr (with sign-in for household members)',
       },
       { label: 'Indexers', them: 'Prowlarr, NZBHydra2, Jackett, Newznab', cupola: 'Prowlarr' },
       {
         label: 'Server and streaming',
         them: 'Unraid, Docker containers, Tautulli, Tracearr',
-        cupola: 'Unraid, TrueNAS, Proxmox VE, Dockge, Nginx Proxy Manager, Jellyfin, Plex and Emby sessions, Tracearr',
+        cupola: 'Unraid, TrueNAS, Proxmox VE, Dockge, Portainer, Dockhand, Komodo, Arcane, Nginx Proxy Manager, Jellyfin, Plex and Emby sessions, Tracearr',
       },
     ],
     ahead: [
@@ -116,7 +116,7 @@ export const rivals: Rival[] = [
       {
         label: 'Media and requests',
         them: 'Sonarr, Radarr, Lidarr, Bazarr, Seerr, Overseerr, Jellyseerr, Wizarr',
-        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (with sign-in for household members)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr (Bookshelf too), Bazarr, Seerr (with sign-in for household members)',
       },
       {
         label: 'Download clients and indexers',
@@ -126,7 +126,7 @@ export const rivals: Rival[] = [
       {
         label: 'Streaming and server',
         them: 'Plex, Emby, Tautulli, Jellystat, Tracearr, Tdarr, Unraid, SSH',
-        cupola: 'Jellyfin, Plex, Emby, Tracearr, Unraid, TrueNAS, Proxmox VE, Dockge, Nginx Proxy Manager',
+        cupola: 'Jellyfin, Plex, Emby, Tracearr, Unraid, TrueNAS, Proxmox VE, Dockge, Portainer, Dockhand, Komodo, Arcane, Nginx Proxy Manager',
       },
     ],
     ahead: [
@@ -183,7 +183,7 @@ export const rivals: Rival[] = [
     heading: 'Comparing Ruddarr and Cupola.',
     description:
       `Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers ${serviceCount()} services, runs on Android and iOS 17, and is free with no subscription.`,
-    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers twenty-two more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
+    lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers twenty-three more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
     checked: '8 December 2026',
     facts: [
       {
@@ -240,7 +240,7 @@ export const rivals: Rival[] = [
       {
         label: 'Media and requests',
         them: 'Sonarr, Radarr, Lidarr, Bookshelf, Listenarr, Kapowarr, Chaptarr, Seerr, Bazarr',
-        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (with sign-in for household members)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr (Bookshelf too), Bazarr, Seerr (with sign-in for household members)',
       },
       {
         label: 'Download clients and indexers',
@@ -250,11 +250,11 @@ export const rivals: Rival[] = [
       {
         label: 'Streaming and server',
         them: 'Plex, Jellyfin and Emby libraries, Tautulli, Tracearr',
-        cupola: 'Jellyfin, Plex and Emby sessions, Tracearr, TrueNAS, Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
+        cupola: 'Jellyfin, Plex and Emby sessions, Tracearr, TrueNAS, Unraid, Proxmox VE, Dockge, Portainer, Dockhand, Komodo, Arcane, Nginx Proxy Manager',
       },
     ],
     ahead: [
-      'More media apps: Bookshelf, Listenarr, Kapowarr and Chaptarr, plus rTorrent and Tautulli.',
+      'More media apps: Listenarr, Kapowarr and Chaptarr, plus rTorrent and Tautulli.',
       'Browses your Plex, Jellyfin and Emby libraries, with playback controls.',
       'A dashboard you arrange yourself, and import and export of settings.',
     ],
@@ -298,7 +298,7 @@ export const rivals: Rival[] = [
       {
         label: 'Media and requests',
         them: 'Sonarr, Radarr, Lidarr, Bindery, Bazarr, Navidrome, Maintainerr, Seerr (API key or your own account)',
-        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (API key, or a simpler app for household members)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr (Bookshelf too), Bazarr, Seerr (API key, or a simpler app for household members)',
       },
       {
         label: 'Download clients and indexers',
@@ -313,7 +313,7 @@ export const rivals: Rival[] = [
       {
         label: 'Server and network',
         them: 'Unraid, TrueNAS (read-only: system information and pool health), Glances, Beszel, Pi-hole, AdGuard Home',
-        cupola: 'TrueNAS (pools, snapshots, shares, apps, settings and updates), Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
+        cupola: 'TrueNAS (pools, snapshots, shares, apps, settings and updates), Unraid, Proxmox VE, Dockge, Portainer, Dockhand, Komodo, Arcane, Nginx Proxy Manager',
       },
       {
         label: 'Notifications',
@@ -377,7 +377,7 @@ export const rivals: Rival[] = [
       {
         label: 'Media and requests',
         them: 'Sonarr, Radarr, Lidarr, Bazarr, Navidrome, Ombi, Seerr (API key, or a Seerr, Jellyfin or Emby account)',
-        cupola: 'Sonarr, Radarr, Lidarr, Readarr, Bazarr, Seerr (API key, or a simpler app for household members, Plex accounts included)',
+        cupola: 'Sonarr, Radarr, Lidarr, Readarr (Bookshelf too), Bazarr, Seerr (API key, or a simpler app for household members, Plex accounts included)',
       },
       {
         label: 'Download clients and indexers',
@@ -392,7 +392,7 @@ export const rivals: Rival[] = [
       {
         label: 'Server and network',
         them: 'Unraid, Glances, Beszel, dashdot, Gluetun, AdGuard Home, Technitium DNS, Speedtest Tracker, MySpeed, Gotify',
-        cupola: 'TrueNAS, Unraid, Proxmox VE, Dockge, Nginx Proxy Manager',
+        cupola: 'TrueNAS, Unraid, Proxmox VE, Dockge, Portainer, Dockhand, Komodo, Arcane, Nginx Proxy Manager',
       },
     ],
     ahead: [
