@@ -9,6 +9,7 @@ import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
 import 'package:cupola/core/utils/image_utils.dart';
 import 'package:cupola/core/utils/percent_format.dart';
+import 'package:cupola/features/discover/domain/models/seerr_request.dart';
 import 'package:cupola/features/media/domain/media_key.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 
@@ -1472,3 +1473,16 @@ List<CalendarEvent> requesterEpisodeEvents(
   );
   return events;
 }
+
+/// The requests of Seerr user [userId] still on their way: waiting for
+/// approval, or approved. One that does not say whose it is, is nobody's.
+List<SeerrRequest> requestsOnTheirWayOf(
+  int userId,
+  Iterable<SeerrRequest> requests,
+) => [
+  for (final request in requests)
+    if (request.requestedBy?.id == userId &&
+        (request.status == RequestStatus.pendingApproval ||
+            request.status == RequestStatus.approved))
+      request,
+];

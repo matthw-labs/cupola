@@ -305,6 +305,14 @@ class SeerrService {
     }
   }
 
+  /// The id of the user this connection acts as, asked of Seerr. Throws when
+  /// it does not say.
+  Future<int> getOwnUserId() async {
+    final me = mapOrNull((await _client.get('/api/v1/auth/me')).data);
+    return intOrNull(me?['id']) ??
+        (throw const FormatException('Seerr answered without the account'));
+  }
+
   /// How much of its request quota user [userId] has left: an account asks
   /// for its own (`GET /user/{id}/quota`).
   Future<SeerrQuota> getQuota(int userId) async {
