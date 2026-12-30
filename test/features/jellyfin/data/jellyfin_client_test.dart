@@ -53,6 +53,9 @@ class _LibraryAdapter extends _ConversationAdapter {
 
   List<({String id, String type, Map<String, String> ids})> library;
 
+  /// The title and year of an item, for one that needs its own.
+  Map<String, (String, int)> named = const {};
+
   /// When set, `/Items` fails with it.
   int? failing;
 
@@ -86,7 +89,8 @@ class _LibraryAdapter extends _ConversationAdapter {
             !grouped.contains(item.id))
           {
             'Id': item.id,
-            'Name': 'Title ${item.id}',
+            'Name': named[item.id]?.$1 ?? 'Title ${item.id}',
+            'ProductionYear': ?named[item.id]?.$2,
             'Type': item.type,
             'ProviderIds': item.ids,
           },
@@ -1232,6 +1236,35 @@ void main() {
       );
       expect(adapter.indexReads, hasLength(1));
       expect(adapter.uris.last.queryParameters['limit'], '0');
+    });
+
+    test('a movie the server never identified is found by title and year, and '
+        'one filed under another id is not called absent', () async {
+      final adapter = _LibraryAdapter([
+        ...library(),
+        (id: 'bare', type: 'Movie', ids: const {}),
+        (id: 'other', type: 'Movie', ids: const {'Tmdb': '1'}),
+      ])..named = const {'bare': ('Arrival', 2016), 'other': ('Dune', 2021)};
+      final client = _client(adapter);
+      Future<StreamExternalLookup> asked(String title, int year) =>
+          client.lookupByExternalId(
+            tmdbId: '9999',
+            kind: StreamItemKind.movie,
+            title: title,
+            year: year,
+          );
+
+      expect((await asked('Arrival', 2016)).item?.id, 'bare');
+      expect(
+        (await asked('Dune', 2021)).outcome,
+        StreamLookupOutcome.notVerified,
+      );
+      // The same name in another year is another movie.
+      expect(
+        (await asked('Dune', 1984)).outcome,
+        StreamLookupOutcome.notInLibrary,
+      );
+      expect(adapter.indexReads, hasLength(1));
     });
 
     test('a movie that arrived since is found', () async {

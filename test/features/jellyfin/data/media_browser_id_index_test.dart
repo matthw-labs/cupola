@@ -14,7 +14,8 @@ void main() {
         'Id': 'uhd',
         'ProviderIds': {'tmdb': '603'},
       },
-      {'Id': 'home-video'},
+      {'Id': 'home-video', 'Name': 'The  Matrix!', 'ProductionYear': 1999},
+      {'Id': 'undated', 'Name': 'the matrix'},
       'not a row',
     ]),
     readAt: readAt,
@@ -29,7 +30,14 @@ void main() {
   });
 
   test('counts what the server listed, ids or not', () {
-    expect(index.count, 3);
+    expect(index.count, 4);
+  });
+
+  test('every item of a title and year, one with no year among them', () {
+    expect(index.itemsTitled('The Matrix', 1999), {'home-video', 'undated'});
+    expect(index.itemsTitled('The Matrix', 2021), {'undated'});
+    expect(index.itemsTitled('Matrix', 1999), isEmpty);
+    expect(index.itemsTitled(null, 1999), isEmpty);
   });
 
   test('is read again once past its life', () {

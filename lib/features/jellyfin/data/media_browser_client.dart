@@ -839,6 +839,9 @@ class MediaBrowserClient implements StreamServerClient {
   /// finds, as long as the item is still there, and for one it does not find
   /// only while the server holds as many items as it did. Otherwise it is read
   /// again, once.
+  ///
+  /// What no id finds is looked for by title and year before it is said not to
+  /// be there ([MediaBrowserIdIndex.itemsTitled]).
   Future<List<StreamItem>> _indexedMatches(
     String types,
     StreamExternalQuery query,
@@ -852,16 +855,20 @@ class MediaBrowserClient implements StreamServerClient {
     Future<List<StreamItem>> read(Set<String> ids) async => ids.isEmpty
         ? const []
         : await _externalMatches(types, {'ids': ids.join(',')}, cancelToken);
+    Future<List<StreamItem>> titled(MediaBrowserIdIndex index) =>
+        read(index.itemsTitled(query.title, query.year));
 
     final (:index, :justRead) = await _idIndex(types);
     final ids = heldBy(index);
     final matches = await read(ids);
-    if (justRead || matches.isNotEmpty) return matches;
-    if (ids.isEmpty && await _countOf(types, cancelToken) == index.count) {
-      return const [];
+    if (matches.isNotEmpty) return matches;
+    if (justRead ||
+        ids.isEmpty && await _countOf(types, cancelToken) == index.count) {
+      return titled(index);
     }
     final again = await _idIndex(types, insteadOf: index);
-    return read(heldBy(again.index));
+    final held = await read(heldBy(again.index));
+    return held.isNotEmpty ? held : titled(again.index);
   }
 
   /// The indexes read so far, by the types they cover, each held from the
