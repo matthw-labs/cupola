@@ -120,7 +120,14 @@ void main() {
       final container = harness.container();
 
       container.read(seerrAccountKeeperProvider);
-      await Future<void>.delayed(Duration.zero);
+      // Until the request goes out, however busy the machine is: a fixed wait
+      // was too short under load.
+      final waited = Stopwatch()..start();
+      while (_whoAmIs(harness, WorldIds.seerr) == 0 &&
+          waited.elapsed < const Duration(seconds: 10)) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      // Room for a second one, which must not come.
       await Future<void>.delayed(const Duration(milliseconds: 10));
 
       expect(_whoAmIs(harness, WorldIds.seerr), 1);
