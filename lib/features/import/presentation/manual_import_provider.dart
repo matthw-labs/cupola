@@ -470,8 +470,10 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
   (ServiceKey, String)? _libraryMatchesOf;
 
   /// The batch whose send had no answer and whose read back failed too: it is
-  /// looked for on the service before it is sent again.
-  ({ServiceKey service, String instanceId, Set<String> paths})? _unread;
+  /// looked for on the service before it is sent again, among the commands
+  /// newer than `after`, the last one that was there before that send.
+  ({ServiceKey service, String instanceId, Set<String> paths, int after})?
+  _unread;
 
   /// The client for the connection this flow is bound to.
   ///
@@ -1571,15 +1573,28 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
       instanceId: state.instanceId,
       paths: {for (final file in files) file.path},
     );
-    final known = state.command?.id ?? 0;
+    var known = state.command?.id ?? 0;
 
     if (_unread case final unread?
         when unread.service == batch.service &&
             unread.instanceId == batch.instanceId &&
             setEquals(unread.paths, batch.paths)) {
-      final landed = await api.findManualImport(batch.paths, after: known);
+      final landed = await api.findManualImport(
+        batch.paths,
+        after: unread.after,
+      );
       _unread = null;
       if (landed != null) return landed;
+    }
+
+    // The same files may have been imported minutes ago, from here or from the
+    // service's own page: that import is not this one, should the answer get
+    // lost. One still running is, since the service hands it back.
+    try {
+      final before = await api.findManualImport(batch.paths, after: known);
+      if (before != null && !before.isActive) known = before.id;
+    } on Object {
+      // The send says what is wrong, if anything is.
     }
 
     try {
@@ -1598,7 +1613,12 @@ class ManualImportFlowNotifier extends Notifier<ManualImportFlowState> {
         landed = await api.findManualImport(batch.paths, after: known);
       } on Object {
         // What went wrong is the send: this read is only why it stays unknown.
-        _unread = batch;
+        _unread = (
+          service: batch.service,
+          instanceId: batch.instanceId,
+          paths: batch.paths,
+          after: known,
+        );
       }
       if (landed == null) rethrow;
       return landed;

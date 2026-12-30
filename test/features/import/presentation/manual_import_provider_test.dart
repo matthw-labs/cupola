@@ -16,6 +16,34 @@ class _FakeManualImportService extends ManualImportService {
     : super(client: client, service: service);
 }
 
+/// Lists [commands] once, then answers nothing until [deaf] is taken off.
+class _DeafAfterFirstRead extends FakeApiClient {
+  _DeafAfterFirstRead(this.commands) {
+    postException = DioException(
+      requestOptions: RequestOptions(path: '/api/v3/command'),
+      type: DioExceptionType.receiveTimeout,
+    );
+  }
+
+  final List<dynamic> commands;
+  bool deaf = true;
+
+  @override
+  Future<Response<dynamic>> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Duration? receiveTimeout,
+  }) async {
+    getCallCount++;
+    if (deaf && getCallCount > 1) throw Exception('offline');
+    return Response(
+      requestOptions: RequestOptions(path: path),
+      data: commands,
+    );
+  }
+}
+
 ProviderContainer _container({
   required FakeApiClient client,
   ServiceKey service = ServiceKey.radarr,
@@ -832,14 +860,18 @@ void main() {
 
     test('refreshing after import keeps the command and the block', () async {
       final client = commandClient();
-      client.getResponseQueue.add([
+      client.getResponseQueue.addAll([
+        // The imports it holds before this one is sent: none.
+        <dynamic>[],
         // The service still lists the file: the import is in flight, the move
         // has not happened yet. It must not become selectable again.
-        {
-          'path': '/downloads/file0.mkv',
-          'name': 'file0',
-          'movie': {'id': 100, 'title': 'Some Movie'},
-        },
+        [
+          {
+            'path': '/downloads/file0.mkv',
+            'name': 'file0',
+            'movie': {'id': 100, 'title': 'Some Movie'},
+          },
+        ],
       ]);
       final container = seeded(client, fileCount: 1);
       addTearDown(container.dispose);
@@ -1115,7 +1147,38 @@ void main() {
         );
       final container = ready(client);
       await container.read(manualImportFlowProvider.notifier).confirmImport();
-      expect(client.getCallCount, 0);
+      // Only the read before the send.
+      expect(client.getCallCount, 1);
+    });
+
+    test('is never the import of the same files that ended minutes '
+        'ago', () async {
+      final ended = {...held(80), 'status': 'completed'};
+      final client = silent()..getResponseData = [ended];
+      final container = ready(client);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+
+      expect(await notifier.confirmImport(), isNull);
+      expect(container.read(manualImportFlowProvider).error, isNotNull);
+
+      client.getResponseData = [ended, held(92)];
+      expect((await notifier.confirmImport())?.id, 92);
+    });
+
+    test('nor when the read back had failed as well', () async {
+      final ended = {...held(80), 'status': 'completed'};
+      final client = _DeafAfterFirstRead([ended]);
+      final container = ready(client);
+      final notifier = container.read(manualImportFlowProvider.notifier);
+      await notifier.confirmImport();
+      expect(client.postCallCount, 1);
+
+      client
+        ..deaf = false
+        ..postException = null
+        ..postResponseData = {'id': 93, 'status': 'started'};
+      expect((await notifier.confirmImport())?.id, 93);
+      expect(client.postCallCount, 2);
     });
   });
 
